@@ -4,7 +4,7 @@
 /** Big title on the login screen and in the sidebar. */
 export const KITCHEN_NAME: string = import.meta.env.VITE_KITCHEN_NAME || 'Our Kitchen'
 /** Small line under the title on the login screen. */
-export const KITCHEN_SUBTITLE: string = import.meta.env.VITE_KITCHEN_SUBTITLE || 'Shared dorm kitchen'
+export const KITCHEN_SUBTITLE: string = import.meta.env.VITE_KITCHEN_SUBTITLE || '(your dorm name)'
 
 /** How many weeks one schedule period lasts before it "refreshes". */
 export const PERIOD_WEEKS = 12
