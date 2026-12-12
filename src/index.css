@@ -146,15 +146,16 @@ button:disabled { cursor: default; opacity: 0.6; }
 .auth-title { display: flex; flex-direction: column; gap: 8px; }
 .auth-title h2 { font-family: var(--display); font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
 .auth-title p { font-size: 15px; color: var(--muted); }
-/* Big monitors: scale the whole form and the title up together */
-@media (min-width: 1600px) and (min-height: 750px) {
-  .auth-box { zoom: 1.2; }
-  .auth-hero { padding: 64px; }
-  .auth-hero h1 { font-size: 5.5vw; }
-  .auth-hero p { font-size: 1.4vw; }
+/* Big monitors: grow the login and join forms smoothly with the window.
+   tan(atan2(length, 1px)) turns a length into the plain number zoom needs. */
+@media (min-width: 1280px) {
+  .auth-box, .panel { zoom: clamp(1, tan(atan2(min(0.08vw, 0.15vh), 1px)), 2.4); }
 }
-@media (min-width: 1900px) and (min-height: 850px) { .auth-box { zoom: 1.4; } }
-@media (min-width: 2400px) and (min-height: 1100px) { .auth-box { zoom: 1.75; } }
+@media (min-width: 1600px) {
+  .auth-hero { padding: 4vw; }
+  .auth-hero h1 { font-size: 6.5vw; }
+  .auth-hero p { font-size: 1.6vw; }
+}
 
 /* ── Centered card pages (join, new password) ───────── */
 .centered-page { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -207,6 +208,13 @@ button:disabled { cursor: default; opacity: 0.6; }
 
 /* ── Page structure ─────────────────────────────────── */
 .page { padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; max-width: 1200px; }
+/* Big monitors: grow the menu and pages with the window, and center the page */
+@media (min-width: 1440px) {
+  .shell { --grow: clamp(1, tan(atan2(0.062vw, 1px)), 1.8); }
+  .sidebar, .page { zoom: var(--grow); }
+  .content { margin-left: calc(232px * var(--grow)); }
+  .page { margin-inline: auto; }
+}
 .page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .page-header-text { display: flex; flex-direction: column; gap: 6px; }
 .page-header h1 { font-family: var(--display); font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
@@ -367,7 +375,7 @@ button:disabled { cursor: default; opacity: 0.6; }
 }
 .file-drop:hover { border-color: var(--green); color: var(--green); }
 .file-drop input { display: none; }
-.viewer { position: fixed; inset: 0; background: rgba(10, 16, 13, 0.9); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.viewer { position: fixed; inset: 0; background: rgba(10, 16, 13, 0.9); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; z-index: 50; padding: 16px; }
 .viewer img { max-width: 100%; max-height: 100%; border-radius: 12px; }
 
 /* ── Phones & small tablets ─────────────────────────── */
