@@ -107,7 +107,7 @@ begin
           first_member)
   on conflict (id) do update set name = excluded.name, room = excluded.room;
   if first_member then
-    update kitchen_settings set collector_id = auth.uid();
+    update kitchen_settings set collector_id = auth.uid() where id = 1;
   end if;
 end $$;
 
@@ -133,7 +133,8 @@ begin
     invite_code      = coalesce(nullif(trim(p_invite_code), ''), invite_code),
     collector_id     = p_collector_id,
     mobilepay_number = trim(p_mobilepay_number),
-    default_amount   = p_default_amount;
+    default_amount   = p_default_amount
+  where id = 1; -- Supabase rejects updates without a where
 end $$;
 
 -- Taking a week / reporting a payment: fill in who you are from your profile.
@@ -188,6 +189,16 @@ alter table public.sections         enable row level security;
 alter table public.payments         enable row level security;
 
 revoke all on all tables in schema public from anon;
+
+-- Newer Supabase projects don't give API access to new tables by default.
+-- The policies below still decide which rows each person can touch.
+revoke all on public.kitchen_settings from authenticated;
+grant select on public.rooms to authenticated;
+grant select, delete on public.profiles to authenticated;
+grant select, insert, delete on public.signups, public.sections, public.payments to authenticated;
+grant execute on function public.is_member(), public.is_admin(), public.is_collector(),
+  public.join_kitchen(text, text, text), public.get_settings(),
+  public.update_settings(text, uuid, text, int) to authenticated;
 
 -- Rooms: any logged-in user (needed for the join form)
 create policy "rooms: read" on public.rooms for select to authenticated using (true);
