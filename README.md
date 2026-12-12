@@ -1,6 +1,6 @@
 # 🧽 Kitchen app
 
-> 🚧 **Work in progress.** This app is still being built. Features and design may change.
+> 🚧 **Work in progress.** This app is still being built. Features and design may change. See the [to-do list](TODO.md) for what's done and what's next.
 
 ![Cleaning schedule](docs/screenshots/schedule.png)
 
