@@ -1,0 +1,105 @@
+# 🧽 Kitchen app
+
+> 🚧 **Work in progress.** This app is still being built. Features and design may change.
+
+![Cleaning schedule](docs/screenshots/schedule.png)
+
+A small web app for a shared dorm kitchen:
+
+- **Login**: email + password. New people need the **kitchen code** to join, so randoms with the link see nothing.
+- **Schedule**: 12-week periods in Danish (ISO) week numbers. "This week" card at the top; tap *Take week* and your name and room fill in by themselves; *Mark as done* when you've cleaned. Shows which rooms still need a week, with a *Remind flatmates* button that shares or copies a message for your group chat.
+- **Cleaning guide**: sections with steps and photos.
+- **Payments**: pay the collector with MobilePay, tap *I've paid*, and the collector confirms. Everyone sees their own history and who has paid this month.
+- **Kitchen**: your profile, the kitchen code (admins), and who lives in which room.
+- **Admin**: the first person to join becomes admin *and* collector. Admins manage accounts and set the collector, the MobilePay number, the usual amount and the kitchen code.
+
+React + Vite + TypeScript on the frontend; Supabase (Postgres + Auth + Storage) on the backend.
+
+## Screenshots
+
+Taken in demo mode with made-up people.
+
+| Log in | Payments |
+|---|---|
+| ![Log in](docs/screenshots/login.png) | ![Payments](docs/screenshots/payments.png) |
+
+**Kitchen**
+
+![Kitchen and rooms](docs/screenshots/kitchen.png)
+
+**On a phone**
+
+<img src="docs/screenshots/schedule-phone.png" alt="Schedule on a phone" width="280"> <img src="docs/screenshots/payments-phone.png" alt="Payments on a phone" width="280">
+
+---
+
+## 1. Run it locally (demo mode)
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Without Supabase keys it runs in **demo mode**: accounts and data live only in that browser, and the kitchen code is `demo`.
+
+## 2. Connect Supabase (real shared data + real logins)
+
+1. Create a free project at https://supabase.com (region: an EU one, e.g. Frankfurt).
+2. Open `supabase/schema.sql` and edit two things at the top:
+   - the **invite code** (`'change-me-123'` → your own secret)
+   - the **room names** (11 rooms, `Room 1`…`Room 11` by default)
+3. In Supabase: **SQL Editor → New query**, paste the whole file and click **Run**.
+4. **Authentication → URL Configuration**:
+   - **Site URL**: `http://localhost:5173` for now (later: your real web address)
+   - **Redirect URLs**: add `http://localhost:5173` (and later your real address too)
+5. **Project Settings → API**: copy the **Project URL** and the **anon public** key.
+6. In this folder: copy `.env.example` to `.env.local` (or add to the one you have) and paste both values in.
+7. Stop and restart `npm run dev`. The "Demo mode" label is gone.
+8. Create your account and join first: **you become the admin and the collector**.
+9. Go to **Admin → Payments & access** and enter your MobilePay number.
+
+### How payments work
+
+MobilePay doesn't let small private groups detect payments automatically (that needs a business agreement with a CVR number), so the app uses a simple honest-but-checked flow:
+
+1. Someone sends money in MobilePay to the collector's number, with their room in the comment.
+2. They tap **I've paid** in the app → it shows as *Waiting*.
+3. The collector sees it under **Waiting for you to confirm** (there's a badge in the menu), checks MobilePay, and taps **Confirm** or **Not received**.
+
+Rules enforced by the database: a new payment always starts as *Waiting*, only the collector or an admin can confirm it, and nobody can edit an amount after reporting it.
+
+### Good to know
+
+- **Email confirmation** is on by default. To skip it for a closed group: *Authentication → Sign In / Providers → Email → turn off "Confirm email"*. The kitchen code still keeps outsiders out.
+- Supabase's built-in email sender only sends a **few emails per hour**. If many people join at once and some don't get mails, wait an hour or turn off confirmation.
+- **Someone moved out?** Admin → Remove, then change the kitchen code on the same page.
+- **Change rooms later**: Supabase → Table Editor → `rooms`.
+- Free Supabase projects pause after a week with no activity. A weekly schedule keeps it awake; if it does pause, open the project in the dashboard to restore it.
+
+## 3. Customize
+
+Set `VITE_KITCHEN_NAME` and `VITE_KITCHEN_SUBTITLE` in `.env.local` to show your own kitchen's name.
+
+`src/config.ts`: `PERIOD_ANCHOR` (the Monday the first 12-week period starts), `PERIOD_WEEKS`.
+
+## Project layout
+
+```
+supabase/schema.sql          database tables + security rules (run once)
+src/config.ts                kitchen name, period settings
+src/App.tsx                  login → join → app
+src/index.css                all styling (design tokens at the top)
+src/components/
+  AuthScreen, JoinScreen     log in / join with kitchen code
+  Layout                     sidebar (desktop) + tab bar (phone)
+  Schedule, Guides,
+  Payments, Kitchen, Admin   the pages
+  ui.tsx                     icons, avatar, shared helpers
+src/lib/weeks.ts             Danish/ISO week + 12-week period math
+src/lib/supabaseApi.ts       talks to Supabase
+src/lib/demoApi.ts           same API, stored in the browser (demo mode)
+```
+
+## Hosting (later)
+
+Push to GitHub → import the repo on Vercel or Netlify → add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as environment variables → deploy. Then add the new address to Supabase's Site URL / Redirect URLs.
