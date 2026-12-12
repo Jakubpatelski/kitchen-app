@@ -93,11 +93,20 @@ function Main({
     return (await api.listPayments()).filter((p) => p.status === 'pending').length
   }, [me.id, me.is_admin])
 
+  const openDiscord = () => {
+    setPage('admin')
+    // Wait for the Admin page to load its content above the Discord section
+    setTimeout(() => {
+      document.getElementById('discord-section')?.scrollIntoView({ block: 'center' })
+      document.getElementById('discord')?.focus({ preventScroll: true })
+    }, 600)
+  }
+
   const current = page === 'admin' && !me.is_admin ? 'schedule' : page
 
   return (
     <Layout me={me} page={current} onNavigate={setPage} pendingToReview={review ?? 0}>
-      {current === 'schedule' && <Schedule me={me} rooms={rooms} onOpenGuide={() => setPage('guide')} />}
+      {current === 'schedule' && <Schedule me={me} rooms={rooms} onOpenGuide={() => setPage('guide')} onOpenDiscord={openDiscord} />}
       {current === 'guide' && <Guides me={me} />}
       {current === 'payments' && <Payments me={me} />}
       {current === 'kitchen' && <Kitchen me={me} email={email} rooms={rooms} onProfileChanged={onProfileChanged} />}

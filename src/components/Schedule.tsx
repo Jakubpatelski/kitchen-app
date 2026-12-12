@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { api, type Profile, type Signup } from '../lib/data'
+import { useEffect, useMemo, useState } from 'react'
+import { api, errorMessage, type Profile, type Signup } from '../lib/data'
 import {
   currentWeekKey,
   formatPeriod,
@@ -15,12 +15,20 @@ interface Props {
   me: Profile
   rooms: string[]
   onOpenGuide(): void
+  onOpenDiscord(): void
 }
 
-export default function Schedule({ me, rooms, onOpenGuide }: Props) {
+export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Props) {
   const nowIndex = periodIndexFor(new Date())
   const [periodIndex, setPeriodIndex] = useState(nowIndex)
   const [toast, setToast] = useState<string | null>(null)
+  // null = not an admin, still loading, or Discord isn't set up in the database
+  const [discord, setDiscord] = useState<boolean | null>(null)
+  const [posting, setPosting] = useState(false)
+
+  useEffect(() => {
+    if (me.is_admin && api.mode === 'supabase') api.discordConnected().then(setDiscord, () => setDiscord(null))
+  }, [me.is_admin])
 
   const period = useMemo(() => getPeriod(periodIndex), [periodIndex])
   const thisWeekKey = currentWeekKey()
@@ -69,6 +77,28 @@ export default function Schedule({ me, rooms, onOpenGuide }: Props) {
       }
     }
     setToast((await copyText(text)) ? 'Reminder copied — paste it in your group chat.' : text)
+  }
+
+  async function postToDiscord() {
+    const s = byWeek.get(thisWeekKey)
+    const now = !s
+      ? 'nobody has taken the kitchen yet. Who can do it?'
+      : s.done
+        ? `${s.name} (${s.room}) has finished the kitchen 🎉`
+        : `${s.name} (${s.room}) has the kitchen this week.`
+    const lines = [`🧽 Week ${thisWeek.number}: ${now}`]
+    if (freeRooms.length > 0) lines.push(`Still need to pick a week (${formatPeriod(period)}): ${freeRooms.join(', ')}`)
+    const text = lines.join('\n')
+    if (!confirm(`Post this to Discord?\n\n${text}`)) return
+    setPosting(true)
+    try {
+      await api.postToDiscord(text)
+      setToast('Sent to Discord.')
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setPosting(false)
+    }
   }
 
   return (
@@ -169,6 +199,16 @@ export default function Schedule({ me, rooms, onOpenGuide }: Props) {
               <Icon.Plus />
               Remind flatmates
             </button>
+            {discord === false && (
+              <button className="btn btn-soft" onClick={onOpenDiscord}>
+                Connect Discord
+              </button>
+            )}
+            {discord && data && (
+              <button className="btn btn-soft" onClick={postToDiscord} disabled={posting}>
+                {posting ? 'Sending…' : 'Post to Discord'}
+              </button>
+            )}
           </section>
 
           <section className="card card-yellow stack-sm">

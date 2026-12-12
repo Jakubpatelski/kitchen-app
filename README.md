@@ -58,6 +58,16 @@ Open http://localhost:5173. Without Supabase keys it runs in **demo mode**: acco
 8. Create your account and join first: **you become the admin and the collector**.
 9. Go to **Admin → Payments & access** and enter your MobilePay number.
 
+### Discord reminders (optional)
+
+1. Run `supabase/discord.sql` in the Supabase **SQL Editor**, after `schema.sql`.
+2. In Discord: channel settings → **Integrations → Webhooks → New Webhook → Copy Webhook URL**.
+3. In the app: **Admin → Discord reminders**, paste the link and click **Connect**.
+
+It posts who has the kitchen every Monday at 9:00, and a reminder on Sunday at 17:00 if the week isn't marked as done (Danish time). Admins can also click **Post to Discord** on the Schedule page.
+
+Keep the webhook link private: anyone who has it can post in your channel. It is stored in your database, the app can't read it back, and it must never be put in the code.
+
 ### How payments work
 
 MobilePay doesn't let small private groups detect payments automatically (that needs a business agreement with a CVR number), so the app uses a simple honest-but-checked flow:
@@ -86,6 +96,7 @@ Set `VITE_KITCHEN_NAME` and `VITE_KITCHEN_SUBTITLE` in `.env.local` to show your
 
 ```
 supabase/schema.sql          database tables + security rules (run once)
+supabase/discord.sql         Discord reminders (optional)
 src/config.ts                kitchen name, period settings
 src/App.tsx                  login → join → app
 src/index.css                all styling (design tokens at the top)

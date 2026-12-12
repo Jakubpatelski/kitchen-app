@@ -13,10 +13,11 @@ What's done and what's next for the kitchen app. Change `[ ]` to `[x]` when some
 - [x] Database tables and security rules set up
 - [x] Permission rules tested (admin, member, outsider, logged out)
 - [x] Login links set up for local use
+- [x] First account created and joined as admin
+- [x] Discord reminders: automatic on Monday and Sunday, and on click
 
 ## Now: test with the real database
 
-- [ ] Create the first account and join (this person becomes admin)
 - [ ] Fill in the Admin page: MobilePay number, usual amount, kitchen code
 - [ ] Check that the room names match the real rooms
 - [ ] Take a week and mark it as done
@@ -39,4 +40,5 @@ What's done and what's next for the kitchen app. Change `[ ]` to `[x]` when some
 - [ ] Delete photos from storage when their guide section is deleted
 - [ ] Clean up the code checker warnings (Payments, Admin, Schedule)
 - [ ] Add the missing screens to the design: payments, cleaning guide, phone layouts
+- [ ] Improve the Discord reminders (wording, times, link to the app)
 - [ ] Collect feedback from flatmates and pick the next features

@@ -108,6 +108,20 @@ export function supabaseApi(sb: SupabaseClient): Api {
       )
     },
 
+    // ── Discord ─────────────────────────────────────────────────────────────
+    async discordConnected() {
+      return check(await sb.rpc('discord_connected')) as boolean
+    },
+    async setDiscordWebhook(url) {
+      check(await sb.rpc('set_discord_webhook', { p_url: url }))
+    },
+    async testDiscord() {
+      check(await sb.rpc('test_discord'))
+    },
+    async postToDiscord(text) {
+      check(await sb.rpc('send_discord', { p_text: text }))
+    },
+
     // ── Schedule ────────────────────────────────────────────────────────────
     async listSignups(from, to) {
       return check(

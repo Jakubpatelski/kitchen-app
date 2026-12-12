@@ -163,6 +163,20 @@ export function demoApi(): Api {
       })
     },
 
+    // ── Discord ──
+    async discordConnected() {
+      return false
+    },
+    async setDiscordWebhook() {
+      throw new Error('Discord reminders only work once Supabase is connected.')
+    },
+    async postToDiscord() {
+      throw new Error('Discord reminders only work once Supabase is connected.')
+    },
+    async testDiscord() {
+      throw new Error('Discord reminders only work once Supabase is connected.')
+    },
+
     // ── Schedule ──
     async listSignups(from, to) {
       requireMember()

@@ -139,6 +139,7 @@ export default function Admin({ me }: { me: Profile }) {
       </p>
 
       {settings && <SettingsForm settings={settings} members={members} onSaved={reload} onError={setError} />}
+      <DiscordForm />
     </div>
   )
 }
@@ -232,6 +233,110 @@ function SettingsForm({
           <button className="btn btn-primary btn-md">{saved ? 'Saved ✓' : 'Save settings'}</button>
         </div>
       </form>
+    </section>
+  )
+}
+
+function DiscordForm() {
+  const [connected, setConnected] = useState<boolean | null>(null)
+  const [url, setUrl] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [info, setInfo] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    api.discordConnected().then(setConnected, (e) => setError(errorMessage(e)))
+  }, [])
+
+  async function act(action: () => Promise<void>, message: string) {
+    setBusy(true)
+    setInfo(null)
+    setError(null)
+    try {
+      await action()
+      setInfo(message)
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const save = (link: string) => async () => {
+    await api.setDiscordWebhook(link)
+    setUrl('')
+    setConnected(link !== '')
+  }
+
+  return (
+    <section className="card stack" id="discord-section">
+      <div className="card-title-row">
+        <h2>Discord reminders</h2>
+        {connected !== null && (
+          <span className={`pill ${connected ? 'pill-green' : 'pill-grey'}`}>{connected ? 'Connected' : 'Not connected'}</span>
+        )}
+      </div>
+      <p className="muted small">
+        Posts who has the kitchen every Monday at 9:00, and a reminder on Sunday at 17:00 if it isn’t marked as done.
+      </p>
+
+      <ErrorBanner error={error} onClose={() => setError(null)} />
+      {info && (
+        <div className="banner banner-success" role="status">
+          {info}
+        </div>
+      )}
+
+      {connected ? (
+        <div className="confirm-actions">
+          <button
+            className="btn btn-primary btn-md"
+            disabled={busy}
+            onClick={() => act(api.testDiscord, 'Test sent. It should show up in your Discord channel in a few seconds.')}
+          >
+            Send test message
+          </button>
+          <button
+            className="btn btn-outline-danger btn-md"
+            disabled={busy}
+            onClick={() => act(save(''), 'Discord is disconnected.')}
+          >
+            Disconnect
+          </button>
+        </div>
+      ) : (
+        <form
+          className="settings-grid"
+          onSubmit={(e) => {
+            e.preventDefault()
+            act(save(url.trim()), 'Connected. Send a test message to check it.')
+          }}
+        >
+          <div className="field">
+            <label htmlFor="discord">Webhook link</label>
+            <input
+              id="discord"
+              type="password"
+              autoComplete="off"
+              placeholder="https://discord.com/api/webhooks/…"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              required
+            />
+          </div>
+          <div className="settings-actions">
+            <button className="btn btn-primary btn-md" disabled={busy}>
+              Connect
+            </button>
+          </div>
+        </form>
+      )}
+      {connected === false && (
+        <p className="muted small">
+          In Discord: channel settings → Integrations → Webhooks → New Webhook → Copy Webhook URL. Keep the link private:
+          anyone who has it can post in the channel.
+        </p>
+      )}
     </section>
   )
 }

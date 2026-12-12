@@ -90,6 +90,13 @@ export interface Api {
   /** Admins only. */
   updateSettings(s: SettingsUpdate): Promise<void>
 
+  // ── Discord reminders (admins only) ──
+  discordConnected(): Promise<boolean>
+  /** An empty link disconnects. The link can't be read back. */
+  setDiscordWebhook(url: string): Promise<void>
+  testDiscord(): Promise<void>
+  postToDiscord(text: string): Promise<void>
+
   // ── Schedule ──
   listSignups(fromKey: string, toKey: string): Promise<Signup[]>
   claimWeek(weekStart: string): Promise<void>
