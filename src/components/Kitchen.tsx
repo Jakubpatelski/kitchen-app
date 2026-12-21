@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api, errorMessage, type Profile } from '../lib/data'
-import { Avatar, copyText, ErrorBanner, Icon, PageHeader, useLive } from './ui'
+import { firstName, len, Panel, roomNumber } from './Layout'
+import { copyText, ErrorBanner, useLive } from './ui'
 
 interface Props {
   me: Profile
@@ -24,113 +25,90 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
   for (const m of members) byRoom.set(m.room, [...(byRoom.get(m.room) ?? []), m])
   const occupied = rooms.filter((r) => byRoom.has(r)).length
 
-  return (
-    <div className="page">
-      <PageHeader title="Your kitchen" subtitle="Who lives here, and how new flatmates get in." />
-      <ErrorBanner error={error} onClose={() => setError(null)} />
+  const copyCode = async (code: string) => {
+    if (await copyText(code)) {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
+  }
 
-      <div className="row-cards">
-        <section className="card profile-card">
-          {editing ? (
-            <EditProfile
-              me={me}
-              rooms={rooms}
-              onCancel={() => setEditing(false)}
-              onSaved={() => {
-                setEditing(false)
-                onProfileChanged()
-                reload()
-              }}
-              onError={setError}
-            />
-          ) : (
-            <>
-              <Avatar name={me.name} id={me.id} size={56} />
-              <div className="profile-text">
-                <div className="profile-name">
-                  <h2>{me.name}</h2>
-                  {me.is_admin && <span className="pill pill-green-strong">ADMIN</span>}
-                </div>
-                <span className="muted">
-                  {me.room} · {email}
-                </span>
-              </div>
-              <div className="profile-actions">
-                <button className="btn btn-outline-grey btn-md" onClick={() => setEditing(true)}>
-                  Edit
-                </button>
-                <button className="btn btn-text-danger btn-md" onClick={() => api.signOut()}>
-                  Log out
-                </button>
-              </div>
-            </>
-          )}
-        </section>
+  return (
+    <>
+      <Panel lines={[`${firstName(me.name)},`, 'room', roomNumber(me.room)]}>
+        {editing ? (
+          <EditProfile
+            me={me}
+            rooms={rooms}
+            onCancel={() => setEditing(false)}
+            onSaved={() => {
+              setEditing(false)
+              onProfileChanged()
+              reload()
+            }}
+            onError={setError}
+          />
+        ) : (
+          <>
+            <p className="facts">
+              {email}
+              {me.is_admin && <br />}
+              {me.is_admin && 'You’re an admin.'}
+            </p>
+            <button className="done" onClick={() => setEditing(true)}>
+              Edit name or room
+            </button>
+            <div className="also">
+              <button className="link" onClick={() => api.signOut()}>
+                Log out
+              </button>
+            </div>
+          </>
+        )}
+      </Panel>
+
+      <div className="body">
+        <ErrorBanner error={error} onClose={() => setError(null)} />
 
         {settings?.invite_code ? (
-          <section className="card card-green code-card">
-            <div className="code-text">
-              <h2>Kitchen code</h2>
-              <span className="code-value">{settings.invite_code}</span>
-              <span className="code-sub">Share it with new flatmates so they can join.</span>
+          <section className="code">
+            <div>
+              <span>Kitchen code for new flatmates</span>
+              <strong className="display">{settings.invite_code}</strong>
             </div>
-            <button
-              className="btn btn-white"
-              onClick={async () => {
-                if (await copyText(settings.invite_code!)) {
-                  setCopied(true)
-                  setTimeout(() => setCopied(false), 2000)
-                }
-              }}
-            >
-              <Icon.Copy />
-              {copied ? 'Copied!' : 'Copy code'}
+            <button className="act" onClick={() => copyCode(settings.invite_code!)}>
+              {copied ? 'Copied' : 'Copy code'}
             </button>
           </section>
         ) : (
-          <section className="card card-yellow code-card">
-            <div className="code-text">
-              <h2 className="dark">New flatmate?</h2>
-              <span>Ask an admin for the kitchen code. They can find it on this page.</span>
+          settings && (
+            <section className="code ask">
+              <p>New flatmate? Ask an admin for the kitchen code.</p>
+            </section>
+          )
+        )}
+
+        {data && (
+          <section>
+            <div className="hd">
+              <h2>
+                {occupied} of {rooms.length} rooms have someone
+              </h2>
             </div>
+            <ul className="tiles">
+              {rooms.map((r) => {
+                const people = byRoom.get(r)
+                return (
+                  <li key={r} className={r === me.room ? 'mine' : people ? '' : 'none'} style={len(roomNumber(r))}>
+                    <b className="display">{roomNumber(r)}</b>
+                    <span>{people ? people.map((p) => (p.id === me.id ? `${p.name} (you)` : p.name)).join(', ') : 'No one yet'}</span>
+                  </li>
+                )
+              })}
+            </ul>
           </section>
         )}
       </div>
-
-      <section className="card stack">
-        <div className="card-title-row">
-          <h2>Rooms</h2>
-          <span className="muted">
-            <strong className="strong">{occupied}</strong> of {rooms.length} rooms have someone
-          </span>
-        </div>
-        <div className="room-grid">
-          {rooms.map((r) => {
-            const people = byRoom.get(r)
-            const isMine = r === me.room
-            return people ? (
-              <div key={r} className={`room-tile ${isMine ? 'mine' : ''}`}>
-                <span className="room-tile-name">{r}</span>
-                {people.map((p) => (
-                  <div key={p.id} className="room-person">
-                    <Avatar name={p.name} id={p.id} size={28} />
-                    <span>
-                      {p.name}
-                      {p.id === me.id && <span className="you"> (you)</span>}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div key={r} className="room-tile empty">
-                <span className="room-tile-name">{r}</span>
-                <span className="room-empty">No one yet</span>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-    </div>
+    </>
   )
 }
 
@@ -151,13 +129,14 @@ function EditProfile({
   const [room, setRoom] = useState(me.room)
   return (
     <form
-      className="edit-profile"
+      className="fm"
+      style={{ marginTop: 20 }}
       onSubmit={(e) => {
         e.preventDefault()
         api.updateMyProfile(name.trim(), room).then(onSaved, (err) => onError(errorMessage(err)))
       }}
     >
-      <div className="field grow">
+      <div className="field">
         <label htmlFor="pname">Name</label>
         <input id="pname" value={name} onChange={(e) => setName(e.target.value)} required maxLength={40} />
       </div>
@@ -169,11 +148,11 @@ function EditProfile({
           ))}
         </select>
       </div>
-      <div className="edit-actions">
-        <button type="button" className="btn btn-outline-grey btn-md" onClick={onCancel}>
+      <button className="done">Save</button>
+      <div className="also">
+        <button type="button" className="link" onClick={onCancel}>
           Cancel
         </button>
-        <button className="btn btn-primary btn-md">Save</button>
       </div>
     </form>
   )

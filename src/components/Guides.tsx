@@ -1,6 +1,8 @@
-import { useState } from 'react'
-import { api, errorMessage, type Profile } from '../lib/data'
-import { ErrorBanner, Icon, PageHeader, useAction, useLive } from './ui'
+import { useEffect, useState } from 'react'
+import { api, errorMessage, type Profile, type Section } from '../lib/data'
+import { ask } from './ConfirmDialog'
+import { Panel } from './Layout'
+import { ErrorBanner, Icon, useAction, useLive } from './ui'
 
 export default function Guides({ me }: { me: Profile }) {
   const { data, error, setError, reload } = useLive(() => api.listSections(), [])
@@ -9,57 +11,73 @@ export default function Guides({ me }: { me: Profile }) {
   const [viewer, setViewer] = useState<string | null>(null)
   const sections = data ?? []
 
+  useEffect(() => {
+    if (!viewer) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setViewer(null)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [viewer])
+
+  const remove = async (s: Section) => {
+    const ok = await ask({
+      title: `Delete “${s.title}”?`,
+      text: 'The steps and photos disappear from the guide for everyone. This can’t be undone.',
+      confirmLabel: 'Delete',
+      danger: true,
+    })
+    if (ok) run(api.deleteSection(s.id))
+  }
+
   return (
-    <div className="page">
-      <PageHeader title="Cleaning guide" subtitle="What “clean” means here, with photos of how it should look.">
+    <>
+      <Panel lines={['How', 'clean', 'looks']}>
+        <p className="facts">What to do in your week, with photos of how it should look.</p>
         {!adding && (
-          <button className="btn btn-primary btn-md" onClick={() => setAdding(true)}>
-            <Icon.Plus />
+          <button className="done" onClick={() => setAdding(true)}>
+            <Icon.Add />
             Add section
           </button>
         )}
-      </PageHeader>
+      </Panel>
 
-      <ErrorBanner error={error} onClose={() => setError(null)} />
+      <div className="body">
+        <ErrorBanner error={error} onClose={() => setError(null)} />
 
-      {adding && (
-        <AddSection
-          onDone={() => {
-            setAdding(false)
-            reload()
-          }}
-          onError={setError}
-        />
-      )}
+        {adding && (
+          <AddSection
+            onDone={() => {
+              setAdding(false)
+              reload()
+            }}
+            onError={setError}
+          />
+        )}
 
-      {data && sections.length === 0 && !adding && (
-        <section className="card empty-state">
-          <Icon.Book />
-          <h2>No sections yet</h2>
-          <p className="muted">Add one for the stove, fridge, floor, sink… with a photo of how it should look.</p>
-        </section>
-      )}
+        {data && sections.length === 0 && !adding && (
+          <section>
+            <div className="hd">
+              <h2>No sections yet</h2>
+            </div>
+            <p>Add one for the stove, fridge, floor or sink, with a photo of how it should look.</p>
+          </section>
+        )}
 
-      <div className="guide-grid">
-        {sections.map((s) => (
-          <article key={s.id} className="card guide-card">
-            {s.image_urls.length > 0 && (
-              <div className={`guide-photos n${Math.min(s.image_urls.length, 3)}`}>
-                {s.image_urls.slice(0, 3).map((u) => (
-                  <img key={u} src={u} alt={s.title} loading="lazy" onClick={() => setViewer(u)} />
-                ))}
-              </div>
-            )}
-            <div className="guide-body">
-              <div className="card-title-row">
+        <div className="secs">
+          {sections.map((s) => (
+            <article key={s.id} className="sec">
+              {s.image_urls.length > 0 && (
+                <div className={`photos n${Math.min(s.image_urls.length, 3)}`}>
+                  {s.image_urls.slice(0, 3).map((u, i) => (
+                    <button key={u} onClick={() => setViewer(u)} aria-label={`Open photo ${i + 1} of ${s.title}`}>
+                      <img src={u} alt="" loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="hd">
                 <h2>{s.title}</h2>
                 {(s.created_by === me.id || me.is_admin) && (
-                  <button
-                    className="text-link small danger"
-                    onClick={() => {
-                      if (confirm(`Delete “${s.title}”?`)) run(api.deleteSection(s.id))
-                    }}
-                  >
+                  <button className="act bad" onClick={() => remove(s)} aria-label={`Delete ${s.title}`}>
                     Delete
                   </button>
                 )}
@@ -71,26 +89,32 @@ export default function Guides({ me }: { me: Profile }) {
                     .map((l) => l.trim())
                     .filter(Boolean)
                     .map((l, i) => (
-                      <li key={i}>{l.replace(/^[-•*]\s*/, '')}</li>
+                      <li key={i}>
+                        <span>{l.replace(/^[-•*]\s*/, '')}</span>
+                      </li>
                     ))}
                 </ul>
               )}
               {s.image_urls.length > 3 && (
-                <button className="text-link small" onClick={() => setViewer(s.image_urls[3])}>
-                  +{s.image_urls.length - 3} more photos
-                </button>
+                <div className="acts">
+                  {s.image_urls.slice(3).map((u, i) => (
+                    <button key={u} className="link" onClick={() => setViewer(u)}>
+                      Photo {i + 4}
+                    </button>
+                  ))}
+                </div>
               )}
-            </div>
-          </article>
-        ))}
-      </div>
-
-      {viewer && (
-        <div className="viewer" onClick={() => setViewer(null)}>
-          <img src={viewer} alt="" />
+            </article>
+          ))}
         </div>
-      )}
-    </div>
+
+        {viewer && (
+          <button className="viewer" onClick={() => setViewer(null)} aria-label="Close photo" autoFocus>
+            <img src={viewer} alt="" />
+          </button>
+        )}
+      </div>
+    </>
   )
 }
 
@@ -101,9 +125,12 @@ function AddSection({ onDone, onError }: { onDone(): void; onError(msg: string):
   const [saving, setSaving] = useState(false)
 
   return (
-    <section className="card">
+    <section>
+      <div className="hd">
+        <h2>New section</h2>
+      </div>
       <form
-        className="form"
+        className="fm"
         onSubmit={async (e) => {
           e.preventDefault()
           if (!title.trim()) return
@@ -143,11 +170,11 @@ function AddSection({ onDone, onError }: { onDone(): void; onError(msg: string):
           <Icon.Camera />
           <span>{files.length ? `${files.length} photo${files.length > 1 ? 's' : ''} selected` : 'Add photos'}</span>
         </label>
-        <div className="form-actions">
-          <button type="button" className="btn btn-outline-grey btn-md" onClick={onDone} disabled={saving}>
+        <div className="acts">
+          <button type="button" className="act quiet" onClick={onDone} disabled={saving}>
             Cancel
           </button>
-          <button className="btn btn-primary btn-md" disabled={saving}>
+          <button className="act pri" disabled={saving}>
             {saving ? 'Saving…' : 'Save section'}
           </button>
         </div>

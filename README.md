@@ -7,7 +7,7 @@
 A small web app for a shared dorm kitchen:
 
 - **Login**: email + password. New people need the **kitchen code** to join, so randoms with the link see nothing.
-- **Schedule**: 12-week periods in Danish (ISO) week numbers. "This week" card at the top; tap *Take week* and your name and room fill in by themselves; *Mark as done* when you've cleaned. Shows which rooms still need a week, with a *Remind flatmates* button that shares or copies a message for your group chat.
+- **Schedule**: 12-week periods in Danish (ISO) week numbers. "This week" card at the top; tap *Take week* and your name and room fill in by themselves; *Mark as done* when you've cleaned. Shows which rooms still need a week, and admins can post a reminder to Discord.
 - **Cleaning guide**: sections with steps and photos.
 - **Payments**: pay the collector with MobilePay, tap *I've paid*, and the collector confirms. Everyone sees their own history and who has paid this month.
 - **Kitchen**: your profile, the kitchen code (admins), and who lives in which room.
@@ -99,13 +99,15 @@ supabase/schema.sql          database tables + security rules (run once)
 supabase/discord.sql         Discord reminders (optional)
 src/config.ts                kitchen name, period settings
 src/App.tsx                  login → join → app
-src/index.css                all styling (design tokens at the top)
+src/index.css                colors, login and join screens, popup
+src/app.css                  everything after login (Schedule, Payments, …)
 src/components/
   AuthScreen, JoinScreen     log in / join with kitchen code
-  Layout                     sidebar (desktop) + tab bar (phone)
+  Layout                     menu and the big green shape
   Schedule, Guides,
   Payments, Kitchen, Admin   the pages
-  ui.tsx                     icons, avatar, shared helpers
+  ui.tsx                     icons, shared helpers
+  ConfirmDialog              the app's own popup
 src/lib/weeks.ts             Danish/ISO week + 12-week period math
 src/lib/supabaseApi.ts       talks to Supabase
 src/lib/demoApi.ts           same API, stored in the browser (demo mode)

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, errorMessage } from '../lib/data'
 
 // ─── Live data: loads, and reloads whenever anyone changes something ─────────
@@ -37,29 +37,6 @@ export function useAction(reload: () => void, setError: (e: string | null) => vo
     )
 }
 
-// ─── Avatar ──────────────────────────────────────────────────────────────────
-
-const AVATAR_COLORS: [string, string][] = [
-  ['#F5C84C', '#3D2E00'],
-  ['#DCE6F7', '#1E3A6E'],
-  ['#F6DDE8', '#6E1E44'],
-  ['#DDF0E4', '#164F37'],
-  ['#EDE3F7', '#4A2A6E'],
-  ['#FBE3D1', '#7A3A10'],
-]
-
-export function Avatar({ name, id, size = 36 }: { name: string; id?: string | null; size?: number }) {
-  const key = id ?? name
-  let h = 0
-  for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  const [bg, fg] = AVATAR_COLORS[h % AVATAR_COLORS.length]
-  return (
-    <span className="avatar" style={{ width: size, height: size, background: bg, color: fg, fontSize: size * 0.42 }}>
-      {name.trim().charAt(0).toUpperCase() || '?'}
-    </span>
-  )
-}
-
 // ─── Small pieces ────────────────────────────────────────────────────────────
 
 export function ErrorBanner({ error, onClose }: { error: string | null; onClose(): void }) {
@@ -72,18 +49,6 @@ export function ErrorBanner({ error, onClose }: { error: string | null; onClose(
         ×
       </button>
     </div>
-  )
-}
-
-export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
-  return (
-    <header className="page-header">
-      <div className="page-header-text">
-        <h1>{title}</h1>
-        {subtitle && <p>{subtitle}</p>}
-      </div>
-      {children}
-    </header>
   )
 }
 
@@ -122,35 +87,6 @@ const stroke = {
 }
 
 export const Icon = {
-  Calendar: () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" {...stroke}>
-      <rect x="3.5" y="5" width="17" height="15" rx="3" />
-      <path d="M3.5 10h17M8 3v4M16 3v4" />
-    </svg>
-  ),
-  Book: () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" {...stroke}>
-      <path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5c-.8 0-1.5-.7-1.5-1.5z" />
-      <path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z" />
-    </svg>
-  ),
-  Home: () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" {...stroke}>
-      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
-    </svg>
-  ),
-  Shield: () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" {...stroke}>
-      <path d="M12 3.5 19 6v5.5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
-  ),
-  Wallet: () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" {...stroke}>
-      <rect x="3.5" y="6" width="17" height="13" rx="3" />
-      <path d="M3.5 10h17M15.5 14.5h1.5" />
-    </svg>
-  ),
   ChevronLeft: () => (
     <svg width="18" height="18" viewBox="0 0 24 24" {...stroke} strokeWidth={2}>
       <path d="m15 6-6 6 6 6" />
@@ -166,10 +102,14 @@ export const Icon = {
       <path d="m5 12.5 4.5 4.5L19 7.5" />
     </svg>
   ),
-  Plus: () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" {...stroke}>
-      <path d="M8 12h8M12 8v8" />
-      <circle cx="12" cy="12" r="9" />
+  Add: () => (
+    <svg width="18" height="18" viewBox="0 0 20 20" {...stroke} strokeWidth={2.6}>
+      <path d="M10 3v14M3 10h14" />
+    </svg>
+  ),
+  Discord: () => (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" />
     </svg>
   ),
   Copy: () => (

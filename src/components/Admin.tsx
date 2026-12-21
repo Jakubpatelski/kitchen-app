@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api, errorMessage, type Profile, type Settings } from '../lib/data'
-import { Avatar, ErrorBanner, Icon, PageHeader, useLive } from './ui'
+import { ask } from './ConfirmDialog'
+import { Panel, roomName } from './Layout'
+import { ErrorBanner, useLive } from './ui'
 
 export default function Admin({ me }: { me: Profile }) {
   const { data, error, setError, reload } = useLive(
@@ -8,7 +10,6 @@ export default function Admin({ me }: { me: Profile }) {
     [],
   )
   const [search, setSearch] = useState('')
-  const [confirming, setConfirming] = useState<Profile | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
 
   const members = data?.[0] ?? []
@@ -17,7 +18,13 @@ export default function Admin({ me }: { me: Profile }) {
   const shown = members.filter((m) => !q || `${m.name} ${m.room} ${m.email}`.toLowerCase().includes(q))
 
   async function remove(m: Profile) {
-    setConfirming(null)
+    const ok = await ask({
+      title: `Remove ${m.name} from the kitchen?`,
+      text: `They lose access right away and the upcoming weeks of ${roomName(m.room)} go back to open. Past payments stay in the history.`,
+      confirmLabel: 'Remove account',
+      danger: true,
+    })
+    if (!ok) return
     setRemoving(m.id)
     try {
       await api.removeMember(m.id)
@@ -30,117 +37,60 @@ export default function Admin({ me }: { me: Profile }) {
   }
 
   return (
-    <div className="page">
-      <PageHeader title="Admin" subtitle="Manage the accounts in this kitchen. Only admins see this page.">
-        <div className="field search-field">
+    <>
+      <Panel lines={['Who’s', 'in the', 'kitchen']}>
+        <p className="facts">
+          {members.length} {members.length === 1 ? 'account' : 'accounts'}. Only admins see this page.
+        </p>
+        <div className="field">
           <label htmlFor="search">Search accounts</label>
-          <input
-            id="search"
-            type="search"
-            placeholder="Name, room or email"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+          <input id="search" type="search" placeholder="Name, room or email" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-      </PageHeader>
+      </Panel>
 
-      <ErrorBanner error={error} onClose={() => setError(null)} />
+      <div className="body">
+        <ErrorBanner error={error} onClose={() => setError(null)} />
 
-      {confirming && (
-        <div className="confirm-bar" role="alertdialog" aria-labelledby="confirm-title">
-          <div className="confirm-text">
-            <Icon.Alert />
-            <div>
-              <strong id="confirm-title">Remove {confirming.name} from the kitchen?</strong>
-              <span>
-                They lose access right away and {confirming.room}’s upcoming weeks go back to open. Their past payments stay
-                in the history.
-              </span>
-            </div>
+        <section>
+          <div className="hd">
+            <h2>Accounts</h2>
+            <span>Removed people can join again with the kitchen code, so change it if they shouldn’t</span>
           </div>
-          <div className="confirm-actions">
-            <button className="btn btn-outline-grey btn-md" onClick={() => setConfirming(null)}>
-              Cancel
-            </button>
-            <button className="btn btn-danger btn-md" onClick={() => remove(confirming)}>
-              Remove account
-            </button>
-          </div>
-        </div>
-      )}
+          <ul className="rows">
+            {shown.map((m) => (
+              <li key={m.id}>
+                <div className="who">
+                  <b>{m.name}</b>
+                  <span>
+                    {m.room}
+                    {m.email && `, ${m.email}`}
+                  </span>
+                </div>
+                <div className="acts">
+                  {settings?.collector_id === m.id && <span className="tag">Collects money</span>}
+                  {m.is_admin && <span className="tag">Admin</span>}
+                  {m.id === me.id ? (
+                    <span className="hint">You</span>
+                  ) : removing === m.id ? (
+                    <span className="hint">Removing…</span>
+                  ) : (
+                    !m.is_admin && (
+                      <button className="act bad" onClick={() => remove(m)} aria-label={`Remove ${m.name}`}>
+                        Remove
+                      </button>
+                    )
+                  )}
+                </div>
+              </li>
+            ))}
+            {data && shown.length === 0 && <li>No accounts match “{search}”.</li>}
+          </ul>
+        </section>
 
-      <section className="card card-flush">
-        <div className="card-head">
-          <h2>Accounts</h2>
-          <span className="muted">
-            {members.length} {members.length === 1 ? 'account' : 'accounts'}
-          </span>
-        </div>
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th style={{ width: '30%' }}>Name</th>
-                <th style={{ width: '12%' }}>Room</th>
-                <th style={{ width: '28%' }}>Email</th>
-                <th style={{ width: '14%' }}>Role</th>
-                <th style={{ width: '16%' }} />
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((m) => {
-                const isMe = m.id === me.id
-                const pendingRemove = confirming?.id === m.id || removing === m.id
-                return (
-                  <tr key={m.id} className={pendingRemove ? 'row-danger' : ''}>
-                    <th scope="row">
-                      <div className="cell-person">
-                        <Avatar name={m.name} id={m.id} size={32} />
-                        {m.name}
-                        {isMe && <span className="you">(you)</span>}
-                      </div>
-                    </th>
-                    <td>{m.room}</td>
-                    <td className="muted">{m.email || '—'}</td>
-                    <td className="cell-pills">
-                      <span className={`pill ${m.is_admin ? 'pill-green' : 'pill-grey'}`}>{m.is_admin ? 'Admin' : 'Member'}</span>
-                      {settings?.collector_id === m.id && <span className="pill pill-yellow">Collector</span>}
-                    </td>
-                    <td className="cell-right">
-                      {isMe ? (
-                        <span className="muted small">Can’t remove yourself</span>
-                      ) : removing === m.id ? (
-                        <span className="danger-text">Removing…</span>
-                      ) : m.is_admin ? (
-                        <span className="muted small">Admin</span>
-                      ) : (
-                        <button className="btn btn-outline-danger btn-sm" onClick={() => setConfirming(m)}>
-                          Remove
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-              {shown.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="muted">
-                    No accounts match “{search}”.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <p className="muted small">
-        Removing someone frees their room and any upcoming weeks they had taken. They can join again with the kitchen
-        code, so change the code if they shouldn’t.
-      </p>
-
-      {settings && <SettingsForm settings={settings} members={members} onSaved={reload} onError={setError} />}
-      <DiscordForm />
-    </div>
+        {settings && <SettingsForm settings={settings} members={members} onSaved={reload} onError={setError} />}
+        <DiscordForm />
+      </div>
+    </>
   )
 }
 
@@ -170,12 +120,12 @@ function SettingsForm({
   }, [settings])
 
   return (
-    <section className="card stack">
-      <div className="card-title-row">
-        <h2>Payments & access</h2>
+    <section>
+      <div className="hd">
+        <h2>Payments and access</h2>
       </div>
       <form
-        className="settings-grid"
+        className="fm two"
         onSubmit={async (e) => {
           e.preventDefault()
           try {
@@ -199,7 +149,7 @@ function SettingsForm({
             <option value="">Nobody yet</option>
             {members.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name} · {m.room}
+                {m.name}, {m.room}
               </option>
             ))}
           </select>
@@ -222,15 +172,14 @@ function SettingsForm({
           <label htmlFor="code">Kitchen code</label>
           <input
             id="code"
-            className="code-input"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             autoCapitalize="off"
             autoCorrect="off"
           />
         </div>
-        <div className="settings-actions">
-          <button className="btn btn-primary btn-md">{saved ? 'Saved ✓' : 'Save settings'}</button>
+        <div className="acts">
+          <button className="act pri">{saved ? 'Saved' : 'Save settings'}</button>
         </div>
       </form>
     </section>
@@ -269,35 +218,35 @@ function DiscordForm() {
   }
 
   return (
-    <section className="card stack" id="discord-section">
-      <div className="card-title-row">
+    <section id="discord-section">
+      <div className="hd">
         <h2>Discord reminders</h2>
         {connected !== null && (
-          <span className={`pill ${connected ? 'pill-green' : 'pill-grey'}`}>{connected ? 'Connected' : 'Not connected'}</span>
+          <span className={`tag ${connected ? '' : 'wait'}`}>{connected ? 'Connected' : 'Not connected'}</span>
         )}
       </div>
-      <p className="muted small">
+      <p style={{ maxWidth: '60ch', marginBottom: 16 }}>
         Posts who has the kitchen every Monday at 9:00, and a reminder on Sunday at 17:00 if it isn’t marked as done.
       </p>
 
       <ErrorBanner error={error} onClose={() => setError(null)} />
       {info && (
-        <div className="banner banner-success" role="status">
+        <div className="banner banner-success" role="status" style={{ marginBottom: 16 }}>
           {info}
         </div>
       )}
 
       {connected ? (
-        <div className="confirm-actions">
+        <div className="acts">
           <button
-            className="btn btn-primary btn-md"
+            className="act pri"
             disabled={busy}
             onClick={() => act(api.testDiscord, 'Test sent. It should show up in your Discord channel in a few seconds.')}
           >
             Send test message
           </button>
           <button
-            className="btn btn-outline-danger btn-md"
+            className="act bad"
             disabled={busy}
             onClick={() => act(save(''), 'Discord is disconnected.')}
           >
@@ -306,7 +255,7 @@ function DiscordForm() {
         </div>
       ) : (
         <form
-          className="settings-grid"
+          className="fm two"
           onSubmit={(e) => {
             e.preventDefault()
             act(save(url.trim()), 'Connected. Send a test message to check it.')
@@ -324,15 +273,15 @@ function DiscordForm() {
               required
             />
           </div>
-          <div className="settings-actions">
-            <button className="btn btn-primary btn-md" disabled={busy}>
+          <div className="acts">
+            <button className="act pri" disabled={busy}>
               Connect
             </button>
           </div>
         </form>
       )}
       {connected === false && (
-        <p className="muted small">
+        <p className="hint" style={{ maxWidth: '70ch', marginTop: 14 }}>
           In Discord: channel settings → Integrations → Webhooks → New Webhook → Copy Webhook URL. Keep the link private:
           anyone who has it can post in the channel.
         </p>
