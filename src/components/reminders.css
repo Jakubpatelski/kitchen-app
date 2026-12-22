@@ -1,0 +1,11 @@
+/* Phone reminders on the Kitchen page */
+.app {
+  .reminders-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.1rem 2.5rem; }
+  .reminders-row > div { flex: 1 1 18rem; min-width: 0; }
+  .reminders p { margin-top: 0.5rem; max-width: 42rem; }
+  .reminders .banner { margin-bottom: 1.1rem; }
+
+  @media (max-width: 760px) {
+    .reminders .act { flex: 1 0 100%; }
+  }
+}
