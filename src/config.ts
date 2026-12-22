@@ -15,9 +15,3 @@ export const PERIOD_WEEKS = 12
  * 2026-12-07 is Monday of week 50, 2026.
  */
 export const PERIOD_ANCHOR = '2026-12-07'
-
-// ─── Demo mode only (when Supabase isn't connected) ─────────────────────────
-// With Supabase, rooms, the invite code and payment settings live in the database.
-
-export const DEMO_ROOMS: string[] = Array.from({ length: 11 }, (_, i) => `Room ${i + 1}`)
-export const DEMO_INVITE_CODE = 'demo'

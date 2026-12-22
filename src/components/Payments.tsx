@@ -2,8 +2,10 @@ import { format, parseISO } from 'date-fns'
 import { useState } from 'react'
 import { api, errorMessage, type Payment, type PaymentStatus, type Profile } from '../lib/data'
 import { ask } from './ConfirmDialog'
-import { firstName, len, Panel } from './Layout'
-import { copyText, ErrorBanner, Icon, kr, useAction, useLive } from './ui'
+import { colorsAt, GREY, objectAt } from '../lib/posters'
+import { bigName, firstName } from './Layout'
+import { Poster, Tile } from './Poster'
+import { copyText, ErrorBanner, kr, useAction, useLive } from './ui'
 
 const STATUS_LABEL: Record<PaymentStatus, string> = {
   pending: 'Waiting',
@@ -22,7 +24,7 @@ export default function Payments({ me }: { me: Profile }) {
   if (!data) {
     return (
       <>
-        <Panel className="pale" lines={['Shared', 'kitchen', 'money']} />
+        <Poster object="pot" colors={colorsAt(8)} word="the pot" />
         <div className="body">
           <ErrorBanner error={error} onClose={() => setError(null)} />
         </div>
@@ -75,33 +77,74 @@ export default function Payments({ me }: { me: Profile }) {
     if (ok) run(api.deletePayment(p.id))
   }
 
+  // The collector's own job comes first on their page
+  const reviewFirst = isCollector && toReview.length > 0
+  const review = canReview && (
+    <section>
+      <div className="hd">
+        <h2>{toReview.length === 0 ? 'Nothing to confirm' : `${toReview.length} to confirm`}</h2>
+      </div>
+      {toReview.length > 0 && (
+        <ul className="rows">
+          {toReview.map((p) => (
+            <li key={p.id}>
+              <div className="who">
+                <b>
+                  {p.name}, {kr(p.amount)}
+                </b>
+                <span>
+                  {p.room}, {format(parseISO(p.created_at), 'd MMM HH:mm')}
+                  {p.note ? `, ${p.note}` : ''}
+                </span>
+              </div>
+              <div className="acts">
+                <button className="act bad" onClick={() => reject(p)}>
+                  Not received
+                </button>
+                <button className="act pri" onClick={() => run(api.setPaymentStatus(p.id, 'confirmed'))}>
+                  Confirm
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+
   return (
     <>
-      {settings.mobilepay_number ? (
-        <Panel lines={isCollector ? ['You', 'collect', kr(settings.default_amount)] : ['Pay', collector === 'The collector' ? 'for the' : collector, collector === 'The collector' ? 'kitchen' : kr(settings.default_amount)]}>
-          <p className="num display">{settings.mobilepay_number}</p>
-          <p className="facts">
-            {isCollector
-              ? 'This is the MobilePay number your flatmates pay to.'
-              : `Pay ${kr(settings.default_amount)} with MobilePay and write ${me.room} in the comment.`}
-          </p>
-          <button className="done" onClick={copyNumber}>
-            <Icon.Copy />
-            {copied ? 'Copied' : 'Copy number'}
-          </button>
-        </Panel>
-      ) : (
-        <Panel lines={['Shared', 'kitchen', 'money']}>
-          <p className="facts">
-            {me.is_admin
-              ? 'There is no MobilePay number yet. Add who collects the money on the Admin page.'
-              : 'There is no MobilePay number yet. Ask an admin to add who collects the money.'}
-          </p>
-        </Panel>
-      )}
+      <Poster object="pot" colors={colorsAt(8)} word={settings.mobilepay_number ? kr(settings.default_amount) : 'the pot'}>
+        {settings.mobilepay_number ? (
+          <>
+            <div>
+              <h2>
+                {isCollector ? 'You collect the money' : `Pay ${collector === 'The collector' ? 'the collector' : collector}`}, {settings.mobilepay_number}
+              </h2>
+              <p>
+                {isCollector
+                  ? 'This is the MobilePay number your flatmates pay to.'
+                  : `Send ${kr(settings.default_amount)} with MobilePay and write ${me.room} in the comment.`}
+              </p>
+            </div>
+            <div className="acts">
+              <button className="big" onClick={copyNumber}>
+                {copied ? 'Copied' : 'Copy number'}
+              </button>
+            </div>
+          </>
+        ) : (
+          <div>
+            <h2>No MobilePay number yet</h2>
+            <p>{me.is_admin ? 'Add who collects the money on the Admin page.' : 'Ask an admin to add who collects the money.'}</p>
+          </div>
+        )}
+      </Poster>
 
       <div className="body">
         <ErrorBanner error={error} onClose={() => setError(null)} />
+
+        {reviewFirst && review}
 
         <section>
           <div className="hd">
@@ -139,58 +182,27 @@ export default function Payments({ me }: { me: Profile }) {
               {kr(sum(thisMonth))} this month, {kr(sum(payments))} in total
             </span>
           </div>
-          {unpaid.length > 0 && (
-            <ul className="tiles">
-              {unpaid.map(({ member }) => (
-                <li key={member.id} className="due" style={len(firstName(member.name))}>
-                  <b className="display">{firstName(member.name)}</b>
-                  <span>
-                    {member.room}
-                    {member.id === me.id && ', you'}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {waiting.length > 0 && <p className="hint after-tiles">Waiting: {waiting.map((s) => s.member.name).join(', ')}</p>}
-          {paid.length > 0 && (
-            <p className="hint after-tiles">Paid: {paid.map((s) => `${s.member.name} ${kr(s.paid)}`).join(', ')}</p>
-          )}
+          <ul className="wall">
+            {[...unpaid, ...waiting, ...paid].map(({ member, paid: amount, waiting: reported }) => {
+              const i = members.indexOf(member)
+              const [paper, ink] = colorsAt(i)
+              return (
+                <Tile
+                  key={member.id}
+                  object={objectAt(i)}
+                  // Grey = not paid, only ink = reported, full colour = paid
+                  colors={amount > 0 ? [paper, ink] : reported ? [GREY[0], ink] : GREY}
+                  word={bigName(member.name)}
+                  label={amount > 0 ? `Paid ${kr(amount)}` : reported ? 'Waiting' : 'Not paid'}
+                  badge={member.id === me.id ? 'you' : undefined}
+                />
+              )
+            })}
+          </ul>
         </section>
 
-        <div className={`sides ${canReview ? 'both' : ''}`}>
-          {canReview && (
-            <section>
-              <div className="hd">
-                <h2>{toReview.length === 0 ? 'Nothing to confirm' : `${toReview.length} to confirm`}</h2>
-              </div>
-              {toReview.length > 0 && (
-                <ul className="rows">
-                  {toReview.map((p) => (
-                    <li key={p.id}>
-                      <div className="who">
-                        <b>
-                          {p.name}, {kr(p.amount)}
-                        </b>
-                        <span>
-                          {p.room}, {format(parseISO(p.created_at), 'd MMM HH:mm')}
-                          {p.note ? `, ${p.note}` : ''}
-                        </span>
-                      </div>
-                      <div className="acts">
-                        <button className="act bad" onClick={() => reject(p)}>
-                          Not received
-                        </button>
-                        <button className="act pri" onClick={() => run(api.setPaymentStatus(p.id, 'confirmed'))}>
-                          Confirm
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          )}
+        <div className={`sides ${canReview && !reviewFirst ? 'both' : ''}`}>
+          {!reviewFirst && review}
 
           <section>
             <div className="hd">

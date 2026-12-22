@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api, errorMessage, type Profile, type Section } from '../lib/data'
 import { ask } from './ConfirmDialog'
-import { Panel } from './Layout'
+import { colorsAt, objectAt } from '../lib/posters'
+import { Poster, Tile } from './Poster'
 import { ErrorBanner, Icon, useAction, useLive } from './ui'
 
 export default function Guides({ me }: { me: Profile }) {
@@ -30,15 +31,19 @@ export default function Guides({ me }: { me: Profile }) {
 
   return (
     <>
-      <Panel lines={['How', 'clean', 'looks']}>
-        <p className="facts">What to do in your week, with photos of how it should look.</p>
+      <Poster object="sponge" colors={colorsAt(3)} word="spotless">
+        <div>
+          <h2>How clean looks</h2>
+          <p>What to do in your week, with photos of how it should look.</p>
+        </div>
         {!adding && (
-          <button className="done" onClick={() => setAdding(true)}>
-            <Icon.Add />
-            Add section
-          </button>
+          <div className="acts">
+            <button className="big" onClick={() => setAdding(true)}>
+              Add section
+            </button>
+          </div>
         )}
-      </Panel>
+      </Poster>
 
       <div className="body">
         <ErrorBanner error={error} onClose={() => setError(null)} />
@@ -63,8 +68,13 @@ export default function Guides({ me }: { me: Profile }) {
         )}
 
         <div className="secs">
-          {sections.map((s) => (
+          {sections.map((s, n) => (
             <article key={s.id} className="sec">
+              {s.image_urls.length === 0 && (
+                <ul className="wall solo" aria-hidden="true">
+                  <Tile object={objectAt(n + 6)} colors={colorsAt(n + 6)} word="" label="" />
+                </ul>
+              )}
               {s.image_urls.length > 0 && (
                 <div className={`photos n${Math.min(s.image_urls.length, 3)}`}>
                   {s.image_urls.slice(0, 3).map((u, i) => (
@@ -77,7 +87,7 @@ export default function Guides({ me }: { me: Profile }) {
               <div className="hd">
                 <h2>{s.title}</h2>
                 {(s.created_by === me.id || me.is_admin) && (
-                  <button className="act bad" onClick={() => remove(s)} aria-label={`Delete ${s.title}`}>
+                  <button className="act bad calm" onClick={() => remove(s)} aria-label={`Delete ${s.title}`}>
                     Delete
                   </button>
                 )}

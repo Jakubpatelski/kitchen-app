@@ -52,18 +52,6 @@ export function ErrorBanner({ error, onClose }: { error: string | null; onClose(
   )
 }
 
-export function Logo({ size = 36 }: { size?: number }) {
-  return (
-    <div className="logo" style={{ width: size, height: size, borderRadius: size * 0.3 }}>
-      <svg width={size * 0.66} height={size * 0.66} viewBox="0 0 40 40" aria-hidden="true">
-        <rect x="5" y="13" width="30" height="18" rx="5" fill="#F5C84C" />
-        <rect x="5" y="13" width="30" height="6" rx="3" fill="#9FD4B6" />
-        <circle cx="30" cy="8" r="3" fill="none" stroke="#FFFFFF" strokeWidth="1.8" />
-      </svg>
-    </div>
-  )
-}
-
 export const kr = (n: number) => `${n.toLocaleString('da-DK')} kr`
 
 export async function copyText(text: string) {
@@ -122,12 +110,6 @@ export const Icon = {
     <svg width="20" height="20" viewBox="0 0 24 24" {...stroke} style={{ flexShrink: 0 }}>
       <path d="M12 4 21 19H3z" />
       <path d="M12 10v4M12 16.8v.1" />
-    </svg>
-  ),
-  Info: () => (
-    <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}>
-      <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M10 9v5M10 6.2v.1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   ),
   Camera: () => (

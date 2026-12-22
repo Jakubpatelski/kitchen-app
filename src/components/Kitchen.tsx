@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { api, errorMessage, type Profile } from '../lib/data'
-import { firstName, len, Panel, roomNumber } from './Layout'
+import { colorsAt, GREY, objectAt } from '../lib/posters'
+import { bigName, roomName } from './Layout'
+import { Poster, Tile } from './Poster'
 import { copyText, ErrorBanner, useLive } from './ui'
 
 interface Props {
@@ -34,7 +36,7 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
 
   return (
     <>
-      <Panel lines={[`${firstName(me.name)},`, 'room', roomNumber(me.room)]}>
+      <Poster object="mug" colors={colorsAt(10)} word={bigName(me.name)}>
         {editing ? (
           <EditProfile
             me={me}
@@ -49,22 +51,27 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
           />
         ) : (
           <>
-            <p className="facts">
-              {email}
-              {me.is_admin && <br />}
-              {me.is_admin && 'You’re an admin.'}
-            </p>
-            <button className="done" onClick={() => setEditing(true)}>
-              Edit name or room
-            </button>
-            <div className="also">
+            <div>
+              <h2>
+                {me.name}, {roomName(me.room).replace(/^Room/, 'room')}
+              </h2>
+              <p>
+                {email}
+                {me.is_admin && <br />}
+                {me.is_admin && 'You’re an admin.'}
+              </p>
+            </div>
+            <div className="acts">
               <button className="link" onClick={() => api.signOut()}>
                 Log out
+              </button>
+              <button className="big" onClick={() => setEditing(true)}>
+                Edit name or room
               </button>
             </div>
           </>
         )}
-      </Panel>
+      </Poster>
 
       <div className="body">
         <ErrorBanner error={error} onClose={() => setError(null)} />
@@ -73,7 +80,7 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
           <section className="code">
             <div>
               <span>Kitchen code for new flatmates</span>
-              <strong className="display">{settings.invite_code}</strong>
+              <strong className="fat">{settings.invite_code}</strong>
             </div>
             <button className="act" onClick={() => copyCode(settings.invite_code!)}>
               {copied ? 'Copied' : 'Copy code'}
@@ -94,14 +101,18 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
                 {occupied} of {rooms.length} rooms have someone
               </h2>
             </div>
-            <ul className="tiles">
-              {rooms.map((r) => {
+            <ul className="wall">
+              {rooms.map((r, i) => {
                 const people = byRoom.get(r)
                 return (
-                  <li key={r} className={r === me.room ? 'mine' : people ? '' : 'none'} style={len(roomNumber(r))}>
-                    <b className="display">{roomNumber(r)}</b>
-                    <span>{people ? people.map((p) => (p.id === me.id ? `${p.name} (you)` : p.name)).join(', ') : 'No one yet'}</span>
-                  </li>
+                  <Tile
+                    key={r}
+                    object={objectAt(i)}
+                    colors={people ? colorsAt(i) : GREY}
+                    word={people ? people.map((p) => bigName(p.name)).join(' + ') : 'empty'}
+                    label={roomName(r)}
+                    badge={r === me.room ? 'you' : undefined}
+                  />
                 )
               })}
             </ul>
@@ -129,8 +140,7 @@ function EditProfile({
   const [room, setRoom] = useState(me.room)
   return (
     <form
-      className="fm"
-      style={{ marginTop: 20 }}
+      className="fm edit"
       onSubmit={(e) => {
         e.preventDefault()
         api.updateMyProfile(name.trim(), room).then(onSaved, (err) => onError(errorMessage(err)))
@@ -148,11 +158,11 @@ function EditProfile({
           ))}
         </select>
       </div>
-      <button className="done">Save</button>
-      <div className="also">
+      <div className="acts">
         <button type="button" className="link" onClick={onCancel}>
           Cancel
         </button>
+        <button className="big">Save</button>
       </div>
     </form>
   )

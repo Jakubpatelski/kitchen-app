@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react'
-import { KITCHEN_NAME } from '../config'
-import { api, type Profile } from '../lib/data'
+import type { ReactNode } from 'react'
+import type { Profile } from '../lib/data'
+import { MenuContext } from './Poster'
 
 export type Page = 'schedule' | 'guide' | 'payments' | 'kitchen' | 'admin'
 
@@ -13,7 +13,7 @@ interface Props {
   children: ReactNode
 }
 
-/** Each page renders a <Panel> followed by its content. The menu comes last, so it sits at the bottom on phones. */
+/** Each page starts with a <Poster>, which shows the menu at its top. */
 export default function Layout({ me, page, onNavigate, pendingToReview, children }: Props) {
   const items: { id: Page; label: string; badge?: number }[] = [
     { id: 'schedule', label: 'Schedule' },
@@ -23,61 +23,34 @@ export default function Layout({ me, page, onNavigate, pendingToReview, children
   ]
   if (me.is_admin) items.push({ id: 'admin', label: 'Admin' })
 
-  return (
-    <div className="app">
-      <div className="frame">
-        <main className="contents">{children}</main>
-        <nav className="nav" aria-label="Main">
-          <ul>
-            {items.map((it) => (
-              <li key={it.id}>
-                <button aria-current={page === it.id ? 'page' : undefined} onClick={() => onNavigate(it.id)}>
-                  {it.label}
-                  {!!it.badge && (
-                    <span className="n">
-                      {it.badge}
-                      <span className="vh"> waiting</span>
-                    </span>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-    </div>
+  const menu = (
+    <nav aria-label="Main">
+      {items.map((it) => (
+        <button key={it.id} aria-current={page === it.id ? 'page' : undefined} onClick={() => onNavigate(it.id)}>
+          {it.label}
+          {!!it.badge && (
+            <span className="count">
+              {it.badge}
+              <span className="vh"> waiting</span>
+            </span>
+          )}
+        </button>
+      ))}
+    </nav>
   )
-}
 
-/** Longer lines that are known to fit at full size. */
-const FITS = ['it’s your', 'has this', 'all done']
-
-/** The big shape with the page's headline. */
-export function Panel({ lines, className = '', children }: { lines: string[]; className?: string; children?: ReactNode }) {
   return (
-    <div className={`now ${className}`}>
-      <div className="top">
-        <span className="home">{KITCHEN_NAME}</span>
-        {api.mode === 'demo' && <span className="demo">Demo</span>}
-      </div>
-      <h1>
-        {lines.map((l, i) => (
-          // Long names get smaller so they stay on one line
-          <span key={i} style={l.length > 7 && !FITS.includes(l) ? { fontSize: `${(6.5 / l.length).toFixed(2)}em` } : undefined}>
-            {l}{' '}
-          </span>
-        ))}
-      </h1>
-      {children}
-    </div>
+    <MenuContext value={menu}>
+      <main className="app">{children}</main>
+    </MenuContext>
   )
 }
 
 /** For the big type, where only the first name fits. */
 export const firstName = (name: string) => name.trim().split(/\s+/)[0]
 
-/** Lets the CSS shrink long names to fit their box. */
-export const len = (text: string) => ({ '--len': Math.max(5, text.length) }) as CSSProperties
+/** The big type is all lowercase. */
+export const bigName = (name: string) => firstName(name).toLocaleLowerCase('da')
 
 /** Rooms can be stored as "Room 4" or as "6411". */
 export const roomNumber = (room: string) => room.replace(/^room\s+/i, '')

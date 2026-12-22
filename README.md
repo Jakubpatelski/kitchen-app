@@ -17,7 +17,7 @@ React + Vite + TypeScript on the frontend; Supabase (Postgres + Auth + Storage) 
 
 ## Screenshots
 
-Taken in demo mode with made-up people.
+Taken with made-up people.
 
 | Log in | Payments |
 |---|---|
@@ -33,14 +33,11 @@ Taken in demo mode with made-up people.
 
 ---
 
-## 1. Run it locally (demo mode)
+## 1. Install
 
 ```bash
 npm install
-npm run dev
 ```
-
-Open http://localhost:5173. Without Supabase keys it runs in **demo mode**: accounts and data live only in that browser, and the kitchen code is `demo`.
 
 ## 2. Connect Supabase (real shared data + real logins)
 
@@ -54,7 +51,7 @@ Open http://localhost:5173. Without Supabase keys it runs in **demo mode**: acco
    - **Redirect URLs**: add `http://localhost:5173` (and later your real address too)
 5. **Project Settings → API**: copy the **Project URL** and the **anon public** key.
 6. In this folder: copy `.env.example` to `.env.local` (or add to the one you have) and paste both values in.
-7. Stop and restart `npm run dev`. The "Demo mode" label is gone.
+7. Start the app with `npm run dev` and open http://localhost:5173.
 8. Create your account and join first: **you become the admin and the collector**.
 9. Go to **Admin → Payments & access** and enter your MobilePay number.
 
@@ -99,18 +96,21 @@ supabase/schema.sql          database tables + security rules (run once)
 supabase/discord.sql         Discord reminders (optional)
 src/config.ts                kitchen name, period settings
 src/App.tsx                  login → join → app
-src/index.css                colors, login and join screens, popup
-src/app.css                  everything after login (Schedule, Payments, …)
+src/index.css                colors, buttons, form basics, popup
+src/app.css                  layout and styles for every screen
 src/components/
   AuthScreen, JoinScreen     log in / join with kitchen code
-  Layout                     menu and the big green shape
+  EntryScreen                shared layout for log in, join and new password
+  Layout                     menu and name helpers
+  Poster                     the big poster, small posters and top bar
   Schedule, Guides,
   Payments, Kitchen, Admin   the pages
   ui.tsx                     icons, shared helpers
   ConfirmDialog              the app's own popup
+src/lib/posters.ts           which object and colours each week or room gets
+src/lib/halftone.ts          prints the objects as dots
 src/lib/weeks.ts             Danish/ISO week + 12-week period math
 src/lib/supabaseApi.ts       talks to Supabase
-src/lib/demoApi.ts           same API, stored in the browser (demo mode)
 ```
 
 ## Hosting (later)

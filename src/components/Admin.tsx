@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api, errorMessage, type Profile, type Settings } from '../lib/data'
 import { ask } from './ConfirmDialog'
-import { Panel, roomName } from './Layout'
+import { colorsAt } from '../lib/posters'
+import { roomName } from './Layout'
+import { Poster } from './Poster'
 import { ErrorBanner, useLive } from './ui'
 
 export default function Admin({ me }: { me: Profile }) {
@@ -38,15 +40,18 @@ export default function Admin({ me }: { me: Profile }) {
 
   return (
     <>
-      <Panel lines={['Who’s', 'in the', 'kitchen']}>
-        <p className="facts">
-          {members.length} {members.length === 1 ? 'account' : 'accounts'}. Only admins see this page.
-        </p>
+      <Poster object="whisk" colors={colorsAt(7)} word="admin" className="short">
+        <div>
+          <h2>
+            {members.length} {members.length === 1 ? 'account' : 'accounts'}
+          </h2>
+          <p>Only admins see this page.</p>
+        </div>
         <div className="field">
           <label htmlFor="search">Search accounts</label>
           <input id="search" type="search" placeholder="Name, room or email" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-      </Panel>
+      </Poster>
 
       <div className="body">
         <ErrorBanner error={error} onClose={() => setError(null)} />
@@ -75,7 +80,7 @@ export default function Admin({ me }: { me: Profile }) {
                     <span className="hint">Removing…</span>
                   ) : (
                     !m.is_admin && (
-                      <button className="act bad" onClick={() => remove(m)} aria-label={`Remove ${m.name}`}>
+                      <button className="act bad calm" onClick={() => remove(m)} aria-label={`Remove ${m.name}`}>
                         Remove
                       </button>
                     )

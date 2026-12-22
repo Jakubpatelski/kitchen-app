@@ -5,7 +5,6 @@ What's done and what's next for the kitchen app. Change `[ ]` to `[x]` when some
 ## Done
 
 - [x] Main pages: schedule, cleaning guide, payments, kitchen, admin
-- [x] Demo mode that works without a database
 - [x] README with screenshots
 - [x] Layout that works on phones, laptops and big monitors
 - [x] Private settings kept out of GitHub

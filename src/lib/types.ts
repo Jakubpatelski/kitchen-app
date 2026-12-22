@@ -67,8 +67,6 @@ export interface SettingsUpdate {
 export type AuthEvent = 'signed-in' | 'signed-out' | 'password-recovery'
 
 export interface Api {
-  mode: 'supabase' | 'demo'
-
   // ── Auth ──
   getSession(): Promise<Session | null>
   onAuthChange(cb: (session: Session | null, event: AuthEvent) => void): () => void

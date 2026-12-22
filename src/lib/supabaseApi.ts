@@ -18,6 +18,13 @@ function check<T>({ data, error }: { data: T; error: DbError | null }): T {
   return data
 }
 
+/** Supabase's built-in email service only sends a few emails per hour. */
+function emailError(e: { message: string; code?: string }): Error {
+  if (e.code === 'over_email_send_rate_limit' || /email rate limit/i.test(e.message))
+    return new Error('Too many emails were sent in the last hour. Wait an hour, then try once more.')
+  return new Error(e.message)
+}
+
 export function supabaseApi(sb: SupabaseClient): Api {
   const uid = async () => {
     const { data } = await sb.auth.getSession()
@@ -26,8 +33,6 @@ export function supabaseApi(sb: SupabaseClient): Api {
   }
 
   return {
-    mode: 'supabase',
-
     // ── Auth ────────────────────────────────────────────────────────────────
     async getSession() {
       const { data } = await sb.auth.getSession()
@@ -53,7 +58,7 @@ export function supabaseApi(sb: SupabaseClient): Api {
         password,
         options: { emailRedirectTo: window.location.origin },
       })
-      if (error) throw new Error(error.message)
+      if (error) throw emailError(error)
       return !data.session
     },
     async signOut() {
@@ -61,7 +66,7 @@ export function supabaseApi(sb: SupabaseClient): Api {
     },
     async sendPasswordReset(email) {
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
-      if (error) throw new Error(error.message)
+      if (error) throw emailError(error)
     },
     async updatePassword(password) {
       const { error } = await sb.auth.updateUser({ password })
