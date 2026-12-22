@@ -7,10 +7,10 @@
 A small web app for a shared dorm kitchen:
 
 - **Login**: email + password. New people need the **kitchen code** to join, so randoms with the link see nothing.
-- **Schedule**: 12-week periods in Danish (ISO) week numbers. Every week is a poster: grey when nobody has it, in colour once someone does. Tap *Take week* and your name goes on it; *Mark as done* when you've cleaned. Shows which rooms still need a week, and admins can post a reminder to Discord.
+- **Schedule**: 12-week periods in Danish (ISO) week numbers. Every week is a poster: grey when nobody has it, in colour once someone does. Tap *Take week* and your name goes on it; *Mark as done* when you've cleaned. A short checklist and an optional photo when it's done. Swap weeks with someone, add yours to your calendar, and see whose turn it is under *All*. Admins can post a reminder to Discord.
 - **Cleaning guide**: sections with steps and photos.
-- **Payments**: pay the collector or a shared MobilePay Box, tap *I've paid*, and the collector confirms. Everyone sees their own history and who has paid this month.
-- **Kitchen**: your profile, the kitchen code (admins), and who lives in which room.
+- **Payments**: pay the collector or a shared MobilePay Box, tap *I've paid*, and the collector confirms. Everyone sees their own history and who has paid this month. Also a shopping list, purchases with receipts, and what's left of the kitchen money.
+- **Kitchen**: your profile, who lives in which room, and a QR code that new people scan to join (admins). Print it for the fridge.
 - **Admin**: the first person to join becomes admin *and* collector. Admins manage accounts and set the collector, the MobilePay number, the usual amount and the kitchen code.
 
 React + Vite + TypeScript on the frontend; Supabase (Postgres + Auth + Storage) on the backend.
@@ -55,6 +55,17 @@ npm install
 8. Create your account and join first: **you become the admin and the collector**.
 9. Go to **Admin → Payments & access** and enter your MobilePay number.
 
+### Swaps, photos and kitchen money (optional)
+
+Run `supabase/swaps.sql` and `supabase/money.sql` in the **SQL Editor**, after `schema.sql`. The app hides these features until you do.
+
+### Phone reminders (optional)
+
+1. Run `supabase/reminders.sql`.
+2. Run `npx web-push generate-vapid-keys`. In Vercel, add `VITE_PUSH_PUBLIC_KEY`, `PUSH_PRIVATE_KEY` and `PUSH_SECRET` (random, at least 32 characters), then redeploy.
+3. In the SQL Editor: `select push_connect('https://your-address/api/push', 'your PUSH_SECRET');`
+4. Turn reminders on under *Kitchen*. On an iPhone, add the app to the Home Screen first.
+
 ### Discord reminders (optional)
 
 1. Run `supabase/discord.sql` in the Supabase **SQL Editor**, after `schema.sql`.
@@ -94,6 +105,8 @@ Set `VITE_KITCHEN_NAME` and `VITE_KITCHEN_SUBTITLE` in `.env.local` to show your
 ```
 supabase/schema.sql          database tables + security rules (run once)
 supabase/discord.sql         Discord reminders (optional)
+supabase/swaps.sql, money.sql, reminders.sql   optional features
+api/                         calendar files and phone reminders, run on Vercel
 src/config.ts                kitchen name, period settings
 src/App.tsx                  login → join → app
 src/index.css                colors, buttons, form basics, popup
@@ -109,6 +122,8 @@ src/components/
   ConfirmDialog              the app's own popup
 src/lib/posters.ts           which object and colours each week or room gets
 src/lib/halftone.ts          prints the objects as dots
+src/lib/turns.ts             counts whose turn it is
+src/lib/invite.ts            the invite link behind the QR code
 src/lib/weeks.ts             Danish/ISO week + 12-week period math
 src/lib/supabaseApi.ts       talks to Supabase
 ```

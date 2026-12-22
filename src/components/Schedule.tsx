@@ -1,12 +1,16 @@
+import { addWeeks, format, parseISO } from 'date-fns'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { api, errorMessage, type Profile, type Signup } from '../lib/data'
+import { calendarLink } from '../lib/calendar'
 import { colorsAt, GREY, objectAt } from '../lib/posters'
+import { countTurns } from '../lib/turns'
 import { currentWeekKey, formatPeriod, formatRange, getPeriod, periodIndexFor, weekFromMonday, type Week } from '../lib/weeks'
 import { ask } from './ConfirmDialog'
 import { DoneSheet } from './DoneSheet'
 import { bigName, firstName, roomName, roomNumber } from './Layout'
 import { Poster, Thumb, Tile, TopBar } from './Poster'
 import { SwapNotices, SwapSheet, useExtras } from './Swaps'
+import { turnHint, Turns } from './Turns'
 import { ErrorBanner, Icon, useAction, useLive, usePhone } from './ui'
 
 interface Props {
@@ -37,11 +41,14 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
   const thisWeekKey = currentWeekKey()
   const first = weeks[0].key
   const last = weeks[weeks.length - 1].key
-  // Load the viewed period plus this week (for the Discord message)
-  const from = first < thisWeekKey ? first : thisWeekKey
-  const to = last > thisWeekKey ? last : thisWeekKey
+  // Load the viewed period plus half a year around this week (to count whose turn it is)
+  const halfYear = (by: 1 | -1) => format(addWeeks(parseISO(thisWeekKey), by * 26), 'yyyy-MM-dd')
+  const turnsFrom = halfYear(-1)
+  const from = first < turnsFrom ? first : turnsFrom
+  const to = last > halfYear(1) ? last : halfYear(1)
 
   const { data, error, setError, reload } = useLive(() => api.listSignups(from, to), [from, to])
+  const { data: members } = useLive(() => api.listMembers(), [])
   const { extras, reload: reloadExtras } = useExtras(from, to)
   const reloadAll = () => {
     reload()
@@ -55,6 +62,7 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
   const signups = data ?? []
 
   const byWeek = new Map(signups.map((s) => [s.week_start, s]))
+  const turns = data && members ? countTurns(rooms, members, signups, turnsFrom, thisWeekKey) : []
   const inPeriod = signups.filter((s) => s.week_start >= first && s.week_start <= last)
   const takenRooms = new Set(inPeriod.map((s) => s.room))
   const freeRooms = rooms.filter((r) => !takenRooms.has(r))
@@ -152,7 +160,7 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
         ? `${firstName(signup.name)}, it’s your week`
         : person
   const detail = !signup
-    ? past ? 'It was never taken.' : 'Take it and the poster gets its colour.'
+    ? past ? 'It was never taken.' : (turnHint(turns, me) ?? 'Take it and the poster gets its colour.')
     : signup.done
       ? 'The kitchen is clean.'
       : past
@@ -258,6 +266,8 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
                 )}
               </section>
             )}
+            {/* Alone there is nobody to compare with */}
+            {turns.length > 1 && <Turns turns={turns} me={me} />}
           </div>
         </div>
       ) : (
@@ -294,6 +304,11 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
                 <button className="link" onClick={() => setViewer(photo)}>
                   See photo
                 </button>
+              )}
+              {mine && !signup.done && week.key > thisWeekKey && (
+                <a className="link" href={calendarLink(week)} target="_blank" rel="noreferrer">
+                  Add to calendar
+                </a>
               )}
               {extras && mine && !signup.done && !past && (
                 <button className="link" onClick={() => setSwapping(week.key)}>

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { KITCHEN_NAME } from '../config'
 import { api, errorMessage } from '../lib/data'
+import { inviteCode, openedInvite } from '../lib/invite'
 import { clearLinkError, linkError } from '../lib/linkError'
 import EntryScreen from './EntryScreen'
 
 type Mode = 'login' | 'signup' | 'forgot'
 
 export default function AuthScreen() {
-  const [mode, setMode] = useState<Mode>('login')
+  const [mode, setMode] = useState<Mode>(openedInvite && inviteCode() ? 'signup' : 'login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -56,7 +57,7 @@ export default function AuthScreen() {
   return (
     <EntryScreen
       {...look[mode]}
-      text={{ login: 'See whose week it is.', signup: 'Have the kitchen code from a flatmate ready.', forgot: 'We’ll email you a link to choose a new one.' }[mode]}
+      text={{ login: 'See whose week it is.', signup: inviteCode() ? 'You’re invited. Next you choose your room.' : 'Have the kitchen code from a flatmate ready.', forgot: 'We’ll email you a link to choose a new one.' }[mode]}
       links={
         mode === 'login' ? (
           <>

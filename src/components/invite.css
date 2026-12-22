@@ -1,0 +1,15 @@
+.qr { display: block; width: min(100%, 17rem); margin: 0.5rem auto; fill: #000; }
+
+/* Only the QR code goes on paper */
+@media print {
+  body:has(.qr) {
+    .app > *:not(dialog), .dialog-actions, .dialog .hint { display: none; }
+    .app > *:has(.qr) { display: block; }
+    .app > *:has(.qr) > *:not(:has(.qr)):not(dialog) { display: none; }
+    .dialog { position: static; width: 100%; max-width: none; max-height: none; margin: 0; overflow: visible; animation: none; }
+    .dialog::backdrop { display: none; }
+    .dialog-body { align-items: center; text-align: center; padding-top: 3rem; gap: 1.5rem; font-size: 1.5rem; }
+    .dialog h2 { font-size: 3.5rem; }
+    .qr { width: 26rem; }
+  }
+}

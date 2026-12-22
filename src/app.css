@@ -4,6 +4,7 @@
   --x: 2.5rem; /* side margin */
 
   .link { min-height: 44px; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; white-space: nowrap; }
+  a.link { display: inline-flex; align-items: center; color: inherit; }
   .link:hover { text-decoration-thickness: 4px; }
 
   /* ── Poster ── */

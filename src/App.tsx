@@ -10,6 +10,7 @@ import Schedule from './components/Schedule'
 import SetPasswordScreen from './components/SetPasswordScreen'
 import { useLive } from './components/ui'
 import { api, errorMessage, type Profile, type Session } from './lib/data'
+import { forgetInvite } from './lib/invite'
 
 export default function App() {
   // undefined = still loading, null = none
@@ -34,6 +35,7 @@ export default function App() {
     Promise.all([api.getMyProfile(), api.listRooms()]).then(
       ([p, r]) => {
         setProfile(p)
+        if (p) forgetInvite()
         setRooms(r)
       },
       (e) => setLoadError(errorMessage(e)),

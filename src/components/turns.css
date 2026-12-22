@@ -1,0 +1,15 @@
+/* One block for every week a room has cleaned, an empty one for weeks to come */
+.app {
+  .turns > li > .fat { font-size: 1.6rem; min-width: 4rem; }
+  .turns .blocks { display: flex; flex-wrap: wrap; gap: 5px; }
+  .turns i { width: 1.15rem; height: 1.15rem; border: 3px solid var(--ink); }
+  .turns i.full { background: var(--ink); }
+  @media (min-width: 761px) {
+    .turns .blocks { width: 14rem; }
+    .turns .tag { margin-right: 1rem; }
+  }
+  @media (max-width: 760px) {
+    .turns .blocks { flex: 1 0 100%; padding-left: 5rem; }
+    .turns .blocks:empty { display: none; }
+  }
+}

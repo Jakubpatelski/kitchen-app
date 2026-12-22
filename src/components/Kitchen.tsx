@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { api, errorMessage, type Profile } from '../lib/data'
 import { colorsAt, GREY, objectAt } from '../lib/posters'
+import { InviteSheet } from './Invite'
 import { bigName, roomName, roomNumber } from './Layout'
 import { Poster, RoomTile } from './Poster'
 import Reminders from './Reminders'
-import { copyText, ErrorBanner, useLive } from './ui'
+import { ErrorBanner, useLive } from './ui'
 
 interface Props {
   me: Profile
@@ -20,20 +21,13 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
     [],
   )
   const [editing, setEditing] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [inviting, setInviting] = useState(false)
 
   const members = data?.[0] ?? []
   const settings = data?.[1]
   const byRoom = new Map<string, Profile[]>()
   for (const m of members) byRoom.set(m.room, [...(byRoom.get(m.room) ?? []), m])
   const occupied = rooms.filter((r) => byRoom.has(r)).length
-
-  const copyCode = async (code: string) => {
-    if (await copyText(code)) {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
-  }
 
   return (
     <>
@@ -97,8 +91,8 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
                 <li className="room code">
                   <p>Kitchen code for new flatmates</p>
                   <strong className="fat">{settings.invite_code}</strong>
-                  <button className="fat" onClick={() => copyCode(settings.invite_code!)}>
-                    {copied ? 'Copied' : 'Copy code'}
+                  <button className="fat" onClick={() => setInviting(true)}>
+                    QR code
                   </button>
                 </li>
               ) : (
@@ -111,6 +105,7 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
           </section>
         )}
       </div>
+      {inviting && settings?.invite_code && <InviteSheet code={settings.invite_code} onClose={() => setInviting(false)} />}
     </>
   )
 }

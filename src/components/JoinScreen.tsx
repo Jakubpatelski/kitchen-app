@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { api, errorMessage } from '../lib/data'
+import { inviteCode } from '../lib/invite'
 import EntryScreen from './EntryScreen'
 
 /** Shown after login for people who haven't joined the kitchen yet. */
 export default function JoinScreen({ rooms, email, onJoined }: { rooms: string[]; email: string; onJoined(): void }) {
-  const [code, setCode] = useState('')
+  const [code, setCode] = useState(inviteCode)
+  const [invited] = useState(() => inviteCode() !== '')
   const [name, setName] = useState('')
   const [room, setRoom] = useState('')
   const [busy, setBusy] = useState(false)
@@ -29,7 +31,7 @@ export default function JoinScreen({ rooms, email, onJoined }: { rooms: string[]
       object="glove"
       color={5}
       heading="Which room is yours?"
-      text={`Ask a flatmate for the kitchen code. You’re logged in as ${email}.`}
+      text={`${invited ? 'The kitchen code is filled in already.' : 'Ask a flatmate for the kitchen code.'} You’re logged in as ${email}.`}
       links={
         <button className="link" onClick={() => api.signOut()}>
           Log out
