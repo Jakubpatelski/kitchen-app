@@ -48,7 +48,7 @@ export default function Layout({ me, page, onNavigate, pendingToReview, children
   )
 }
 
-export async function logOut() {
+async function logOut() {
   const ok = await ask({
     title: 'Log out?',
     text: 'Are you sure you want to log out?',

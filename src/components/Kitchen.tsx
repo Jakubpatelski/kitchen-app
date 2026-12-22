@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api, errorMessage, type Profile } from '../lib/data'
 import { colorsAt, GREY, objectAt } from '../lib/posters'
-import { bigName, logOut, roomName } from './Layout'
+import { bigName, roomName } from './Layout'
 import { Poster, Tile } from './Poster'
 import { copyText, ErrorBanner, useLive } from './ui'
 
@@ -36,7 +36,7 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
 
   return (
     <>
-      <Poster object="mug" colors={colorsAt(10)} word={bigName(me.name)}>
+      <Poster object="mug" colors={colorsAt(10)} word={bigName(me.name)} small>
         {editing ? (
           <EditProfile
             me={me}
@@ -57,18 +57,12 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
               </h2>
               <p>
                 {email}
-                {me.is_admin && <br />}
-                {me.is_admin && 'You’re an admin.'}
+                {me.is_admin && ', admin'}
               </p>
             </div>
-            <div className="acts">
-              <button className="link" onClick={logOut}>
-                Log out
-              </button>
-              <button className="big" onClick={() => setEditing(true)}>
-                Edit name or room
-              </button>
-            </div>
+            <button className="big" onClick={() => setEditing(true)}>
+              Edit name or room
+            </button>
           </>
         )}
       </Poster>

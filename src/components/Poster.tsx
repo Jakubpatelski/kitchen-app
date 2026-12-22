@@ -127,18 +127,20 @@ interface PosterProps {
   title?: string
   note?: ReactNode
   className?: string
+  /** A low poster, with finer dots. */
+  small?: boolean
   /** Swipe left (1) or right (-1). */
   onSwipe?(direction: 1 | -1): void
   children?: ReactNode
 }
 
-export function Poster({ object, colors, word, title, note, className = '', onSwipe, children }: PosterProps) {
+export function Poster({ object, colors, word, title, note, className = '', small = false, onSwipe, children }: PosterProps) {
   const from = useRef<number | null>(null)
 
   useStatusBar(colors)
 
   return (
-    <div className={`poster ${className}`} style={bg(colors)}>
+    <div className={`poster ${small ? 'small' : ''} ${className}`} style={bg(colors)}>
       <TopBar title={title} note={note} />
       <div
         className="stage"
@@ -149,7 +151,7 @@ export function Poster({ object, colors, word, title, note, className = '', onSw
           if (Math.abs(moved) > 45) onSwipe?.(moved < 0 ? 1 : -1)
         }}
       >
-        <Halftone object={object} ink={colors[1]} step={window.innerWidth < 760 ? 6.5 : 9} pad={0.01} band={0.34} animate />
+        <Halftone object={object} ink={colors[1]} step={small ? 4.5 : window.innerWidth < 760 ? 6.5 : 9} pad={0.01} band={0.34} animate />
         <BigWord>{word}</BigWord>
       </div>
       {children && <div className="info">{children}</div>}
