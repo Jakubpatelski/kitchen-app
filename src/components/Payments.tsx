@@ -112,6 +112,9 @@ export default function Payments({ me }: { me: Profile }) {
     </section>
   )
 
+  // MobilePay Box numbers have letters (1234AB), phone numbers don't
+  const isBox = /[a-z]/i.test(settings.mobilepay_number)
+
   return (
     <>
       <Poster object="pot" colors={colorsAt(8)} word={settings.mobilepay_number ? kr(settings.default_amount) : 'the pot'}>
@@ -119,10 +122,10 @@ export default function Payments({ me }: { me: Profile }) {
           <>
             <div>
               <h2>
-                {isCollector ? 'You collect the money' : `Pay ${collector === 'The collector' ? 'the collector' : collector}`}, {settings.mobilepay_number}
+                {isBox ? 'Pay to box' : isCollector ? 'You collect the money,' : `Pay ${collector === 'The collector' ? 'the collector' : collector},`} {settings.mobilepay_number}
               </h2>
               <p>
-                {isCollector
+                {isCollector && !isBox
                   ? 'This is the MobilePay number your flatmates pay to.'
                   : `Send ${kr(settings.default_amount)} with MobilePay and write ${me.room} in the comment.`}
               </p>
@@ -149,7 +152,7 @@ export default function Payments({ me }: { me: Profile }) {
         <section>
           <div className="hd">
             <h2>Paid already?</h2>
-            <span>{isCollector ? 'You confirm' : `${collector} confirms`} it after checking MobilePay</span>
+            <span>{isCollector ? 'You confirm' : `${collector} confirms`} it after checking {isBox ? 'the box' : 'MobilePay'}</span>
           </div>
           <ReportForm
             key={settings.default_amount}

@@ -9,7 +9,7 @@ A small web app for a shared dorm kitchen:
 - **Login**: email + password. New people need the **kitchen code** to join, so randoms with the link see nothing.
 - **Schedule**: 12-week periods in Danish (ISO) week numbers. Every week is a poster: grey when nobody has it, in colour once someone does. Tap *Take week* and your name goes on it; *Mark as done* when you've cleaned. Shows which rooms still need a week, and admins can post a reminder to Discord.
 - **Cleaning guide**: sections with steps and photos.
-- **Payments**: pay the collector with MobilePay, tap *I've paid*, and the collector confirms. Everyone sees their own history and who has paid this month.
+- **Payments**: pay the collector or a shared MobilePay Box, tap *I've paid*, and the collector confirms. Everyone sees their own history and who has paid this month.
 - **Kitchen**: your profile, the kitchen code (admins), and who lives in which room.
 - **Admin**: the first person to join becomes admin *and* collector. Admins manage accounts and set the collector, the MobilePay number, the usual amount and the kitchen code.
 

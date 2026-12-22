@@ -136,7 +136,7 @@ function SettingsForm({
           try {
             await api.updateSettings({
               collector_id: collector || null,
-              mobilepay_number: number,
+              mobilepay_number: number.trim().toUpperCase(),
               default_amount: Math.max(1, parseInt(amount, 10) || 1),
               invite_code: code,
             })
@@ -160,11 +160,14 @@ function SettingsForm({
           </select>
         </div>
         <div className="field">
-          <label htmlFor="mp">Their MobilePay number</label>
+          <label htmlFor="mp">MobilePay or box number</label>
           <input
             id="mp"
-            inputMode="tel"
-            placeholder="12 34 56 78"
+            placeholder="12 34 56 78 or 1234AB"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            autoComplete="off"
+            spellCheck={false}
             value={number}
             onChange={(e) => setNumber(e.target.value)}
           />
