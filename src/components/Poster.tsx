@@ -20,7 +20,7 @@ const bg = (colors: Colors) => ({ '--bg': colors[0] }) as CSSProperties
 
 function Halftone({ object, ink, animate = false, ...o }: { object: ObjectName; ink: string; animate?: boolean } & PrintOptions) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const { step, pad, single, band, bandAt } = o
+  const { step, pad, single, band, bandAt, side } = o
 
   useEffect(() => {
     const canvas = ref.current!
@@ -34,7 +34,7 @@ function Halftone({ object, ink, animate = false, ...o }: { object: ObjectName; 
         if (stopped) return
         // Bigger dots on big screens, where the text is bigger too
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16
-        const draw = (grow = 1) => print(canvas, pic, ink, { step: step * rem, pad, single, band, bandAt }, grow)
+        const draw = (grow = 1) => print(canvas, pic, ink, { step: step * rem, pad, single, band, bandAt, side }, grow)
         observer = new ResizeObserver(() => finished && draw())
         observer.observe(canvas)
         if (!animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -66,7 +66,7 @@ function Halftone({ object, ink, animate = false, ...o }: { object: ObjectName; 
       clearTimeout(timer)
       observer?.disconnect()
     }
-  }, [object, ink, animate, step, pad, single, band, bandAt])
+  }, [object, ink, animate, step, pad, single, band, bandAt, side])
 
   return <canvas ref={ref} aria-hidden="true" />
 }
@@ -129,14 +129,14 @@ interface PosterProps {
   className?: string
   /** A low poster, with finer dots. */
   small?: boolean
-  /** Distance between the dots on a phone. */
-  phoneStep?: number
+  /** One object at the right edge and no big word, the text goes next to it. The number is where the text starts, 0 to 1 from the top. */
+  side?: number
   /** Swipe left (1) or right (-1). */
   onSwipe?(direction: 1 | -1): void
   children?: ReactNode
 }
 
-export function Poster({ object, colors, word, title, note, className = '', small = false, phoneStep = 6.5, onSwipe, children }: PosterProps) {
+export function Poster({ object, colors, word, title, note, className = '', small = false, side = 0, onSwipe, children }: PosterProps) {
   const from = useRef<number | null>(null)
 
   useStatusBar(colors)
@@ -153,8 +153,8 @@ export function Poster({ object, colors, word, title, note, className = '', smal
           if (Math.abs(moved) > 45) onSwipe?.(moved < 0 ? 1 : -1)
         }}
       >
-        <Halftone object={object} ink={colors[1]} step={small ? 4.5 : window.innerWidth < 760 ? phoneStep : 9} pad={0.01} band={0.34} animate />
-        <BigWord>{word}</BigWord>
+        <Halftone object={object} ink={colors[1]} step={small ? 4.5 : window.innerWidth < 760 ? 6.5 : 9} pad={side ? 0 : 0.01} band={side ? 0 : 0.34} side={side} single={side > 0} animate />
+        {!side && <BigWord>{word}</BigWord>}
       </div>
       {children && <div className="info">{children}</div>}
     </div>
@@ -204,14 +204,14 @@ export function RoomTile({ object, colors, room, name, you }: { object: ObjectNa
 }
 
 /** One week in the strip under the schedule. `now` is this week, `current` is the one on the poster. */
-export function Thumb({ object, colors, number, label, now, current, onClick }: { object: ObjectName; colors: Colors; number: number; label: string; now: boolean; current: boolean; onClick(): void }) {
+export function Thumb({ object, colors, number, label, now, past, current, onClick }: { object: ObjectName; colors: Colors; number: number; label: string; now: boolean; past: boolean; current: boolean; onClick(): void }) {
   const ref = useRef<HTMLLIElement>(null)
   useEffect(() => {
     const li = ref.current
-    if (current && li?.parentElement) li.parentElement.scrollLeft = li.offsetLeft - li.parentElement.clientWidth / 2 + li.clientWidth / 2
+    if (current && li?.parentElement) li.parentElement.scrollLeft = li.offsetLeft - li.clientWidth - 28 // The week before stays in view
   }, [current])
   return (
-    <li ref={ref} style={bg(colors)}>
+    <li ref={ref} className={past ? 'past' : ''} style={bg(colors)}>
       <button className="thumb" onClick={onClick} aria-label={label} title={label} aria-current={current || undefined}>
         <span className={`fat ${now ? 'now' : ''}`}>{number}</span>
         <span className="thumb-pic">

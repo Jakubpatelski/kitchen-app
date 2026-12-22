@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { api, errorMessage, type Profile, type Signup } from '../lib/data'
 import { colorsAt, GREY, objectAt } from '../lib/posters'
 import { currentWeekKey, formatPeriod, formatRange, getPeriod, periodIndexFor, weekFromMonday, type Week } from '../lib/weeks'
 import { ask } from './ConfirmDialog'
 import { bigName, firstName, roomName, roomNumber } from './Layout'
 import { Poster, Thumb, Tile, TopBar } from './Poster'
-import { ErrorBanner, Icon, useAction, useLive } from './ui'
+import { ErrorBanner, Icon, useAction, useLive, usePhone } from './ui'
 
 interface Props {
   me: Profile
@@ -16,6 +16,7 @@ interface Props {
 
 /** Every week is a poster. Grey = nobody has it, colour = someone does. */
 export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Props) {
+  const phone = usePhone()
   const nowIndex = periodIndexFor(new Date())
   const [periodIndex, setPeriodIndex] = useState(nowIndex)
   const [selected, setSelected] = useState(currentWeekKey)
@@ -148,6 +149,11 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
           ? mine ? 'Mark it as done when the kitchen is clean.' : 'Has the kitchen now.'
           : mine ? 'You have this week.' : 'Has the kitchen that week.'
 
+  const freeCount = `${freeWeeks.length}\u00a0${freeWeeks.length === 1 ? 'week' : 'weeks'} free`
+  // Offered under the poster on a phone
+  const offer = freeWeeks.find((w) => w.key > thisWeekKey)
+  const offerIsNext = !!offer && weeks.find((w) => w.key > thisWeekKey) === offer
+
   const alerts = (error || toast) && (
     <div className="alerts">
       <ErrorBanner error={error} onClose={() => setError(null)} />
@@ -243,12 +249,13 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
           object={objectAt(index)}
           colors={data && !signup ? GREY : colorsAt(index)}
           word={!data ? `week ${week.number}` : signup ? bigName(signup.name) : past ? 'nobody' : 'yours?'}
-          phoneStep={4}
+          side={!phone ? 0 : `${headline}`.length > 16 ? 0.2 : 0.36}
           onSwipe={step}
         >
           {alerts}
           <div>
-            <h2>{data ? headline : 'Loading…'}</h2>
+            {/* Long names shrink to fit next to the picture */}
+            <h2 style={{ '--len': Math.max(...`${headline}`.split(' ').map((w) => w.length)) } as CSSProperties}>{data ? headline : 'Loading…'}</h2>
             <p>
               Week {week.number}, {formatRange(week)}
               <br />
@@ -274,7 +281,7 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
               )}
               {canEdit && signup.done && (
                 <button className="link" onClick={() => run(api.setDone(signup.week_start, false))}>
-                  Undo done
+                  {phone ? 'Not done yet' : 'Undo done'}
                 </button>
               )}
               {canEdit && !signup.done && (past || isNow) && (
@@ -288,8 +295,17 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
       )}
 
       <div className="strip">
-        <button className="strip-all fat" onClick={() => setAll(!all)} aria-label={all ? 'Show one week' : 'Show all weeks'}>
+        {phone && !all && data && offer && offer !== week && (
+          <div className="offer">
+            <h2>{offerIsNext ? 'Next week' : `Week ${offer.number}`} is free</h2>
+            <button className="act pri" onClick={() => take(offer)}>
+              Take it
+            </button>
+          </div>
+        )}
+        <button className={`strip-all ${phone ? 'link' : 'fat'}`} onClick={() => setAll(!all)} aria-label={all ? 'Show one week' : 'Show all weeks'}>
           {all ? 'One' : 'All'}
+          {phone && (all ? ' week' : ' weeks')}
         </button>
         <ol aria-label="Weeks">
           {weeks.map((w, i) => (
@@ -299,15 +315,15 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
               number={w.number}
               label={`Week ${w.number}${w.key === thisWeekKey ? ', this week' : ''}, ${byWeek.get(w.key)?.name ?? 'nobody yet'}${byWeek.get(w.key)?.done ? ', done' : ''}`}
               now={w.key === thisWeekKey}
+              past={w.key < thisWeekKey}
               current={!all && w === week}
               onClick={() => show(w)}
             />
           ))}
         </ol>
         {data && last >= thisWeekKey && (
-          <button className="strip-free fat" onClick={nextFree} disabled={freeWeeks.length === 0}>
-            {freeWeeks.length === 0 ? 'All' : `${freeWeeks.length} ${freeWeeks.length === 1 ? 'week' : 'weeks'}`} <br />
-            {freeWeeks.length === 0 ? 'taken' : 'free'}
+          <button className={`strip-free ${phone ? 'link' : 'fat'}`} onClick={nextFree} disabled={freeWeeks.length === 0}>
+            {freeWeeks.length === 0 ? 'All taken' : freeCount}
           </button>
         )}
       </div>

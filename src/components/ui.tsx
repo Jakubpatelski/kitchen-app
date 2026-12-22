@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api, errorMessage } from '../lib/data'
 
 // ─── Live data: loads, and reloads whenever anyone changes something ─────────
@@ -119,3 +119,12 @@ export const Icon = {
     </svg>
   ),
 }
+
+const phone = window.matchMedia('(max-width: 760px)')
+const onPhoneChange = (cb: () => void) => {
+  phone.addEventListener('change', cb)
+  return () => phone.removeEventListener('change', cb)
+}
+
+/** For layouts that are too different on a phone for CSS alone. */
+export const usePhone = () => useSyncExternalStore(onPhoneChange, () => phone.matches)
