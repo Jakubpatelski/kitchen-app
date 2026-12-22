@@ -179,6 +179,28 @@ export function Tile({ object, colors, word, label, badge, onClick }: { object: 
   )
 }
 
+/** A room on the Kitchen page: the number, one object and who lives there. */
+export function RoomTile({ object, colors, room, name, you }: { object: ObjectName; colors: Colors; room: string; name?: string; you: boolean }) {
+  return (
+    <li className="room" style={bg(colors)}>
+      <div className="room-top">
+        <span className="fat">{room}</span>
+        {you && <span className="you">You</span>}
+      </div>
+      <div className="room-pic">
+        <Halftone object={object} ink={colors[1]} step={name ? 2.6 : 4} single />
+      </div>
+      {name ? (
+        <b className="fat" style={{ color: colors[1], '--len': Math.max(9, name.length) } as CSSProperties}>
+          {name}
+        </b>
+      ) : (
+        <p>Empty</p>
+      )}
+    </li>
+  )
+}
+
 export function Thumb({ object, colors, label, current, badge, onClick }: { object: ObjectName; colors: Colors; label: string; current: boolean; badge?: string; onClick(): void }) {
   const ref = useRef<HTMLLIElement>(null)
   useEffect(() => {

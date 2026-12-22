@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { api, errorMessage, type Profile } from '../lib/data'
 import { colorsAt, GREY, objectAt } from '../lib/posters'
-import { bigName, roomName } from './Layout'
-import { Poster, Tile } from './Poster'
+import { bigName, roomName, roomNumber } from './Layout'
+import { Poster, RoomTile } from './Poster'
 import { copyText, ErrorBanner, useLive } from './ui'
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
   onProfileChanged(): void
 }
 
-/** Your profile, the kitchen code (admins) and who lives in which room. */
+/** Your profile, who lives in which room and the kitchen code (admins). */
 export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
   const { data, error, setError, reload } = useLive(
     () => Promise.all([api.listMembers(), api.getSettings()]),
@@ -70,45 +70,41 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
       <div className="body">
         <ErrorBanner error={error} onClose={() => setError(null)} />
 
-        {settings?.invite_code ? (
-          <section className="code">
-            <div>
-              <span>Kitchen code for new flatmates</span>
-              <strong className="fat">{settings.invite_code}</strong>
-            </div>
-            <button className="act" onClick={() => copyCode(settings.invite_code!)}>
-              {copied ? 'Copied' : 'Copy code'}
-            </button>
-          </section>
-        ) : (
-          settings && (
-            <section className="code ask">
-              <p>New flatmate? Ask an admin for the kitchen code.</p>
-            </section>
-          )
-        )}
-
         {data && (
           <section>
             <div className="hd">
               <h2>
-                {occupied} of {rooms.length} rooms have someone
+                {occupied} of {rooms.length} rooms taken
               </h2>
             </div>
-            <ul className="wall">
+            <ul className="rooms">
               {rooms.map((r, i) => {
                 const people = byRoom.get(r)
                 return (
-                  <Tile
+                  <RoomTile
                     key={r}
                     object={objectAt(i)}
                     colors={people ? colorsAt(i) : GREY}
-                    word={people ? people.map((p) => bigName(p.name)).join(' + ') : 'empty'}
-                    label={roomName(r)}
-                    badge={r === me.room ? 'you' : undefined}
+                    room={roomNumber(r)}
+                    name={people?.map((p) => bigName(p.name)).join(' + ')}
+                    you={r === me.room}
                   />
                 )
               })}
+              {settings?.invite_code ? (
+                <li className="room code">
+                  <p>Kitchen code for new flatmates</p>
+                  <strong className="fat">{settings.invite_code}</strong>
+                  <button className="fat" onClick={() => copyCode(settings.invite_code!)}>
+                    {copied ? 'Copied' : 'Copy code'}
+                  </button>
+                </li>
+              ) : (
+                <li className="room code">
+                  <p>New flatmate?</p>
+                  <p>Ask an admin for the kitchen code.</p>
+                </li>
+              )}
             </ul>
           </section>
         )}
