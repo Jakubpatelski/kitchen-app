@@ -25,7 +25,7 @@ export default function Payments({ me }: { me: Profile }) {
   if (!data) {
     return (
       <>
-        <Poster object="pot" colors={colorsAt(8)} word="the pot" />
+        <Poster className="pay" object="pot" colors={colorsAt(8)} word="the pot" />
         <div className="body">
           <ErrorBanner error={error} onClose={() => setError(null)} />
         </div>
@@ -118,7 +118,7 @@ export default function Payments({ me }: { me: Profile }) {
 
   return (
     <>
-      <Poster object="pot" colors={colorsAt(8)} word={settings.mobilepay_number ? kr(settings.default_amount) : 'the pot'}>
+      <Poster className="pay" object="pot" colors={colorsAt(8)} word={settings.mobilepay_number ? kr(settings.default_amount) : 'the pot'}>
         {settings.mobilepay_number ? (
           <>
             <div>

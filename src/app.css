@@ -19,6 +19,9 @@
 
   .poster { background: var(--bg); display: flex; flex-direction: column; height: min(86dvh, 62vw); min-height: 35rem; min-width: 0; transition: background 0.35s; }
   .poster.short { height: min(66dvh, 48vw); min-height: 29rem; }
+  /* Payments: the picture is a quarter smaller */
+  .poster.pay { height: min(69dvh, 49vw); min-height: 29rem; }
+  .pay .stage { width: calc(75% - 2 * var(--x)); margin-inline: auto; }
   /* Low poster (Kitchen). Same columns as the rooms below: picture in 1 to 3, details in 5 and 6 */
   .poster.small, .rooms { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: clamp(5px, 0.6vw, 8px); }
   .poster.small { height: auto; min-height: 0; align-items: end; padding: 0 var(--x) 1.5rem; }
@@ -209,6 +212,7 @@
     .stage { margin: 0 0.6rem; }
     .poster, .poster.short { height: 82dvh; min-height: 30rem; }
     .poster.short { height: 64dvh; }
+    .poster.pay { height: 64dvh; min-height: 25rem; }
     .info { flex-direction: column; align-items: stretch; padding: 0.5rem var(--x) 1.1rem; }
     .info .field { flex: none; }
     .info h2 { font-size: 1.7rem; }
