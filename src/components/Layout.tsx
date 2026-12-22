@@ -51,7 +51,7 @@ export default function Layout({ me, page, onNavigate, pendingToReview, children
 export async function logOut() {
   const ok = await ask({
     title: 'Log out?',
-    text: 'You’ll need your email and password to get back in.',
+    text: 'Are you sure you want to log out?',
     confirmLabel: 'Log out',
     danger: true,
   })
