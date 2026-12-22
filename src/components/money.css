@@ -3,10 +3,6 @@
   .money-acts, .purchase, .starting { margin-block: 1.2rem 1.6rem; }
   .add-item { grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin-bottom: 1.4rem; }
   .add-item .act { min-height: 3.25rem; }
-  .cost { background: #fae268; padding: 1.2rem; margin-bottom: 1.4rem; }
-  .cost h3 { font-size: 1.6rem; line-height: 1.15; overflow-wrap: anywhere; }
-  .cost .purchase { margin-bottom: 0; }
-  .cost .act.quiet { background: #fff; }
   .tight .who { flex-basis: 7rem; }
   .bought { color: var(--soft); border-top: 3px solid var(--ink); padding-top: 0.5rem; }
   .bought li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }

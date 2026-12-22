@@ -2,31 +2,27 @@ import { format, parseISO } from 'date-fns'
 import { useState } from 'react'
 import { errorMessage } from '../lib/data'
 import { addShoppingItem, deleteShoppingItem, setBought, type ShoppingItem } from '../lib/money'
+import { ask } from './ConfirmDialog'
 import { firstName } from './Layout'
-import { PurchaseForm } from './Money'
 import { Icon, useAction } from './ui'
 
 export default function Shopping({ items, reload, setError }: { items: ShoppingItem[]; reload(): void; setError(e: string | null): void }) {
   const run = useAction(reload, setError)
   const [text, setText] = useState('')
   const [saving, setSaving] = useState(false)
-  /** Just ticked off: we ask what it cost. */
-  const [cost, setCost] = useState<ShoppingItem | null>(null)
 
   const needed = items.filter((i) => !i.bought)
-  const bought = items.filter((i) => i.bought && i.id !== cost?.id).sort((a, b) => (b.bought_at ?? '').localeCompare(a.bought_at ?? '')).slice(0, 3)
+  const bought = items.filter((i) => i.bought).sort((a, b) => (b.bought_at ?? '').localeCompare(a.bought_at ?? '')).slice(0, 3)
 
-  const tick = (i: ShoppingItem) =>
-    setBought(i.id, true).then(
-      () => {
-        setCost(i)
-        reload()
-      },
-      (e) => {
-        reload()
-        setError(errorMessage(e))
-      },
-    )
+  const buy = async (i: ShoppingItem) => {
+    const ok = await ask({
+      title: `Did you buy ${i.item}?`,
+      text: 'It comes off the shopping list for everyone.',
+      confirmLabel: 'Yes, bought',
+    })
+    // Someone else may have bought it meanwhile, so refresh the list either way
+    if (ok) run(setBought(i.id, true).finally(reload))
+  }
 
   return (
     <section>
@@ -60,24 +56,6 @@ export default function Shopping({ items, reload, setError }: { items: ShoppingI
         </button>
       </form>
 
-      {cost && (
-        <div className="cost">
-          <h3>{cost.item}: what did it cost?</h3>
-          <p>Save it to keep track of the kitchen money. Skip if the kitchen didn’t pay.</p>
-          <PurchaseForm
-            key={cost.id}
-            item={cost.item}
-            cancelLabel="Skip"
-            onSaved={() => {
-              setCost(null)
-              reload()
-            }}
-            onCancel={() => setCost(null)}
-            onError={setError}
-          />
-        </div>
-      )}
-
       {needed.length > 0 && (
         <ul className="rows tight">
           {needed.map((i) => (
@@ -91,7 +69,7 @@ export default function Shopping({ items, reload, setError }: { items: ShoppingI
               <button className="act bad calm" onClick={() => run(deleteShoppingItem(i.id))} aria-label={`Remove ${i.item}`}>
                 Remove
               </button>
-              <button className="act quiet" onClick={() => tick(i)} aria-label={`${i.item} is bought`}>
+              <button className="act quiet" onClick={() => buy(i)} aria-label={`${i.item} is bought`}>
                 <Icon.Check /> Bought
               </button>
             </li>

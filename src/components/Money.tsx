@@ -138,22 +138,18 @@ function Money({
   )
 }
 
-export function PurchaseForm({
-  item: firstItem = '',
-  cancelLabel = 'Cancel',
+function PurchaseForm({
   onSaved,
   onCancel,
   onError,
 }: {
-  item?: string
-  cancelLabel?: string
   onSaved(): void
   onCancel(): void
   onError(msg: string): void
 }) {
-  const id = useId() // This form can be open twice: here and on the shopping list
+  const id = useId()
   const today = format(new Date(), 'yyyy-MM-dd')
-  const [item, setItem] = useState(firstItem)
+  const [item, setItem] = useState('')
   const [amount, setAmount] = useState('')
   const [date, setDate] = useState(today)
   const [receipt, setReceipt] = useState<File | null>(null)
@@ -178,11 +174,11 @@ export function PurchaseForm({
     >
       <div className="field">
         <label htmlFor={`${id}-item`}>What was bought</label>
-        <input id={`${id}-item`} value={item} onChange={(e) => setItem(e.target.value)} maxLength={120} placeholder="e.g. Soap and sponges" required autoFocus={!firstItem} />
+        <input id={`${id}-item`} value={item} onChange={(e) => setItem(e.target.value)} maxLength={120} placeholder="e.g. Soap and sponges" required autoFocus />
       </div>
       <div className="field">
         <label htmlFor={`${id}-amount`}>Price (whole kr)</label>
-        <input id={`${id}-amount`} type="number" inputMode="numeric" min={1} max={100000} value={amount} onChange={(e) => setAmount(e.target.value)} required autoFocus={!!firstItem} />
+        <input id={`${id}-amount`} type="number" inputMode="numeric" min={1} max={100000} value={amount} onChange={(e) => setAmount(e.target.value)} required />
       </div>
       <div className="field">
         <label htmlFor={`${id}-on`}>Date</label>
@@ -195,7 +191,7 @@ export function PurchaseForm({
       </label>
       <div className="acts">
         <button type="button" className="act quiet" onClick={onCancel} disabled={saving}>
-          {cancelLabel}
+          Cancel
         </button>
         <button className="act pri" disabled={saving}>
           {saving ? 'Saving…' : 'Save purchase'}

@@ -3,7 +3,6 @@ import { api, errorMessage, type Profile } from '../lib/data'
 import { colorsAt, GREY, objectAt } from '../lib/posters'
 import { bigName, roomName, roomNumber } from './Layout'
 import { Poster, RoomTile } from './Poster'
-import Problems from './Problems'
 import Reminders from './Reminders'
 import { copyText, ErrorBanner, useLive } from './ui'
 
@@ -111,7 +110,6 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
             </ul>
           </section>
         )}
-        <Problems me={me} />
       </div>
     </>
   )
