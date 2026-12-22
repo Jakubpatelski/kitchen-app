@@ -8,10 +8,10 @@
 
   /* ── Poster ── */
   .topbar { display: flex; align-items: center; gap: 0 2rem; padding: 1.1rem var(--x) 0.6rem; min-width: 0; }
-  .topbar > .fat { font-size: 1.95rem; }
+  .topbar > .fat { font-size: 1.95rem; white-space: nowrap; }
   .topbar p { margin-left: auto; white-space: nowrap; }
   nav { display: flex; gap: 1.6rem; }
-  nav button { display: flex; align-items: center; gap: 5px; min-height: 44px; }
+  nav button { white-space: nowrap; display: flex; align-items: center; gap: 5px; min-height: 44px; }
   nav button:hover, nav [aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
   .count { background: var(--ink); color: #fff; font: 400 0.8rem/1.5rem var(--fat); min-width: 1.5rem; border-radius: 1rem; text-align: center; padding: 0 5px; }
 
@@ -156,12 +156,15 @@
   }
   @media (min-width: 1080px) { .sides.both { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+  /* No room for the date: the posters show it too */
+  @media (max-width: 1000px) { .topbar p { display: none; } }
+
   @media (max-width: 760px) {
     --x: 1.1rem;
     .topbar { flex-wrap: wrap; padding: max(0.8rem, env(safe-area-inset-top)) var(--x) 0.2rem; }
     .topbar > .fat { font-size: 1.55rem; }
-    nav { order: 3; width: 100%; justify-content: space-between; gap: 4px; font-size: 1.15rem; }
-    .topbar p { font-size: 1.05rem; }
+    nav { order: 3; width: 100%; justify-content: space-between; gap: 4px; font-size: clamp(14px, 4.4vw, 1.15rem); }
+    .count { font-size: 0.7rem; line-height: 1.15rem; min-width: 1.15rem; padding: 0 3px; }
     .stage { margin: 0 0.6rem; }
     .poster, .poster.short { height: 82dvh; min-height: 30rem; }
     .poster.short { height: 64dvh; }
@@ -185,6 +188,5 @@
     .cell input, .cell select { font-size: 1.5rem; min-height: 2.5rem; }
     .entry-bar button { min-height: 4.6rem; padding: 0 1rem max(0px, env(safe-area-inset-bottom)); text-align: center; }
   }
-  @media (max-width: 359px) { nav { font-size: 1.02rem; } }
 }
 @media (prefers-reduced-motion: reduce) { .app * { transition: none !important; } }

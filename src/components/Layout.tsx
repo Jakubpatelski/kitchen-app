@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Profile } from '../lib/data'
+import { api, type Profile } from '../lib/data'
 import { MenuContext } from './Poster'
 
 export type Page = 'schedule' | 'guide' | 'payments' | 'kitchen' | 'admin'
@@ -36,6 +36,9 @@ export default function Layout({ me, page, onNavigate, pendingToReview, children
           )}
         </button>
       ))}
+      <button onClick={() => api.signOut()}>
+        Log out
+      </button>
     </nav>
   )
 
