@@ -25,20 +25,24 @@ export default function Layout({ me, page, onNavigate, pendingToReview, children
   if (me.is_admin) items.push({ id: 'admin', label: 'Admin' })
 
   const menu = (
-    <nav aria-label="Main">
-      {items.map((it) => (
-        <button key={it.id} aria-current={page === it.id ? 'page' : undefined} onClick={() => onNavigate(it.id)}>
-          {it.label}
-          {!!it.badge && (
-            <span className="count">
-              {it.badge}
-              <span className="vh"> waiting</span>
-            </span>
-          )}
-        </button>
-      ))}
-      <button onClick={logOut}>Log out</button>
-    </nav>
+    <>
+      <nav aria-label="Main">
+        {items.map((it) => (
+          <button key={it.id} aria-current={page === it.id ? 'page' : undefined} onClick={() => onNavigate(it.id)}>
+            {it.label}
+            {!!it.badge && (
+              <span className="count">
+                {it.badge}
+                <span className="vh"> waiting</span>
+              </span>
+            )}
+          </button>
+        ))}
+      </nav>
+      <button className="logout" onClick={logOut}>
+        Log out
+      </button>
+    </>
   )
 
   return (

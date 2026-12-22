@@ -12,7 +12,9 @@
   .topbar p { margin-left: auto; white-space: nowrap; }
   nav { display: flex; gap: 1.6rem; }
   nav button { white-space: nowrap; display: flex; align-items: center; gap: 5px; min-height: 44px; }
-  nav button:hover, nav [aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .logout { order: 2; min-height: 44px; white-space: nowrap; }
+  .topbar p { order: 1; }
+  nav button:hover, nav [aria-current], .logout:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
   .count { background: var(--ink); color: #fff; font: 400 0.8rem/1.5rem var(--fat); min-width: 1.5rem; border-radius: 1rem; text-align: center; padding: 0 5px; }
 
   .poster { background: var(--bg); display: flex; flex-direction: column; height: min(86dvh, 62vw); min-height: 35rem; min-width: 0; transition: background 0.35s; }
@@ -168,13 +170,17 @@
   @media (min-width: 1080px) { .sides.both { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   /* No room for the date: the posters show it too */
-  @media (max-width: 1000px) { .topbar p { display: none; } }
+  @media (max-width: 1000px) {
+    .topbar p { display: none; }
+    .logout { margin-left: auto; }
+  }
 
   @media (max-width: 760px) {
     --x: 1.1rem;
     .topbar { flex-wrap: wrap; padding: max(0.8rem, env(safe-area-inset-top)) var(--x) 0.2rem; }
     .topbar > .fat { font-size: 1.55rem; }
-    nav { order: 3; width: 100%; justify-content: space-between; gap: 4px; font-size: clamp(14px, 4.4vw, 1.15rem); }
+    .logout { font-size: 1.15rem; }
+    nav { order: 3; width: 100%; justify-content: space-between; gap: 4px; font-size: clamp(14px, 5vw, 1.15rem); }
     .count { font-size: 0.7rem; line-height: 1.15rem; min-width: 1.15rem; padding: 0 3px; }
     .stage { margin: 0 0.6rem; }
     .poster, .poster.short { height: 82dvh; min-height: 30rem; }
