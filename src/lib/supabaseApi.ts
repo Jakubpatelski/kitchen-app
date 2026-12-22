@@ -13,7 +13,8 @@ function friendly(e: DbError): Error {
   return new Error(e.message)
 }
 
-function check<T>({ data, error }: { data: T; error: DbError | null }): T {
+/** Returns the data, or throws an error people can read. */
+export function check<T>({ data, error }: { data: T; error: DbError | null }): T {
   if (error) throw friendly(error)
   return data
 }
