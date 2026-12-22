@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api, errorMessage, type Profile } from '../lib/data'
 import { colorsAt, GREY, objectAt } from '../lib/posters'
-import { bigName, roomName } from './Layout'
+import { bigName, logOut, roomName } from './Layout'
 import { Poster, Tile } from './Poster'
 import { copyText, ErrorBanner, useLive } from './ui'
 
@@ -62,7 +62,7 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
               </p>
             </div>
             <div className="acts">
-              <button className="link" onClick={() => api.signOut()}>
+              <button className="link" onClick={logOut}>
                 Log out
               </button>
               <button className="big" onClick={() => setEditing(true)}>

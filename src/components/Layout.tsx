@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { api, type Profile } from '../lib/data'
+import { ask } from './ConfirmDialog'
 import { MenuContext } from './Poster'
 
 export type Page = 'schedule' | 'guide' | 'payments' | 'kitchen' | 'admin'
@@ -36,9 +37,7 @@ export default function Layout({ me, page, onNavigate, pendingToReview, children
           )}
         </button>
       ))}
-      <button onClick={() => api.signOut()}>
-        Log out
-      </button>
+      <button onClick={logOut}>Log out</button>
     </nav>
   )
 
@@ -47,6 +46,16 @@ export default function Layout({ me, page, onNavigate, pendingToReview, children
       <main className="app">{children}</main>
     </MenuContext>
   )
+}
+
+export async function logOut() {
+  const ok = await ask({
+    title: 'Log out?',
+    text: 'You’ll need your email and password to get back in.',
+    confirmLabel: 'Log out',
+    danger: true,
+  })
+  if (ok) await api.signOut()
 }
 
 /** For the big type, where only the first name fits. */
