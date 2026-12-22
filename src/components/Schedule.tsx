@@ -3,8 +3,10 @@ import { api, errorMessage, type Profile, type Signup } from '../lib/data'
 import { colorsAt, GREY, objectAt } from '../lib/posters'
 import { currentWeekKey, formatPeriod, formatRange, getPeriod, periodIndexFor, weekFromMonday, type Week } from '../lib/weeks'
 import { ask } from './ConfirmDialog'
+import { DoneSheet } from './DoneSheet'
 import { bigName, firstName, roomName, roomNumber } from './Layout'
 import { Poster, Thumb, Tile, TopBar } from './Poster'
+import { SwapNotices, SwapSheet, useExtras } from './Swaps'
 import { ErrorBanner, Icon, useAction, useLive, usePhone } from './ui'
 
 interface Props {
@@ -40,7 +42,16 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
   const to = last > thisWeekKey ? last : thisWeekKey
 
   const { data, error, setError, reload } = useLive(() => api.listSignups(from, to), [from, to])
-  const run = useAction(reload, setError)
+  const { extras, reload: reloadExtras } = useExtras(from, to)
+  const reloadAll = () => {
+    reload()
+    reloadExtras()
+  }
+  const run = useAction(reloadAll, setError)
+  // The week whose popup is open, and the photo shown in full
+  const [swapping, setSwapping] = useState<string | null>(null)
+  const [finishing, setFinishing] = useState<Week | null>(null)
+  const [viewer, setViewer] = useState<string | null>(null)
   const signups = data ?? []
 
   const byWeek = new Map(signups.map((s) => [s.week_start, s]))
@@ -71,7 +82,8 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
   useEffect(() => {
     if (all) return
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector('dialog[open]') || e.altKey || e.metaKey || e.ctrlKey) return
+      if (viewer && e.key === 'Escape') setViewer(null)
+      if (viewer || document.querySelector('dialog[open]') || e.altKey || e.metaKey || e.ctrlKey) return
       if (e.key === 'ArrowRight') step(1)
       if (e.key === 'ArrowLeft') step(-1)
     }
@@ -154,7 +166,10 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
   const offer = freeWeeks.find((w) => w.key > thisWeekKey)
   const offerIsNext = !!offer && weeks.find((w) => w.key > thisWeekKey) === offer
 
-  const alerts = (error || toast) && (
+  const photo = signup?.done ? extras?.photos.get(week.key) : undefined
+  // My open requests, and answers I haven't dismissed
+  const swaps = extras?.swaps ?? []
+  const alerts = (error || toast || swaps.length > 0) && (
     <div className="alerts">
       <ErrorBanner error={error} onClose={() => setError(null)} />
       {toast && (
@@ -165,6 +180,7 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
           </button>
         </div>
       )}
+      <SwapNotices me={me} swaps={swaps} onChange={reloadAll} onError={setError} onSwapped={setToast} />
     </div>
   )
 
@@ -274,6 +290,16 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
                   Take week
                 </button>
               )}
+              {photo && (
+                <button className="link" onClick={() => setViewer(photo)}>
+                  See photo
+                </button>
+              )}
+              {extras && mine && !signup.done && !past && (
+                <button className="link" onClick={() => setSwapping(week.key)}>
+                  Swap week
+                </button>
+              )}
               {canEdit && !signup.done && !past && (
                 <button className="link" onClick={() => giveUp(signup, week)}>
                   Give up week
@@ -285,7 +311,7 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
                 </button>
               )}
               {canEdit && !signup.done && (past || isNow) && (
-                <button className="big" onClick={() => run(api.setDone(signup.week_start, true))}>
+                <button className="big" onClick={() => setFinishing(week)}>
                   Mark as done
                 </button>
               )}
@@ -327,6 +353,37 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
           </button>
         )}
       </div>
+
+      {finishing && (
+        <DoneSheet
+          week={finishing.key}
+          title={`Is week ${finishing.number} done?`}
+          photos={!!extras}
+          onClose={() => setFinishing(null)}
+          onDone={() => {
+            setFinishing(null)
+            reloadAll()
+          }}
+        />
+      )}
+      {swapping && extras && (
+        <SwapSheet
+          me={me}
+          from={swapping}
+          extras={extras}
+          onClose={() => setSwapping(null)}
+          onAsked={(name) => {
+            setSwapping(null)
+            setToast(`${name} can now accept or decline.`)
+            reloadAll()
+          }}
+        />
+      )}
+      {viewer && (
+        <button className="viewer" onClick={() => setViewer(null)} aria-label="Close photo" autoFocus>
+          <img src={viewer} alt="The clean kitchen" />
+        </button>
+      )}
     </div>
   )
 }
