@@ -4,6 +4,7 @@ import { api, errorMessage, type Payment, type PaymentStatus, type Profile } fro
 import { ask } from './ConfirmDialog'
 import { colorsAt, GREY, objectAt } from '../lib/posters'
 import { bigName, firstName } from './Layout'
+import KitchenMoney from './Money'
 import { Poster, Tile } from './Poster'
 import { copyText, ErrorBanner, kr, useAction, useLive } from './ui'
 
@@ -171,6 +172,8 @@ export default function Payments({ me }: { me: Profile }) {
             }
           />
         </section>
+
+        <KitchenMoney me={me} isCollector={isCollector} />
 
         <section>
           <div className="hd">
