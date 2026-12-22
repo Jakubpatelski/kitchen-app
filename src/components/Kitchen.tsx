@@ -3,6 +3,7 @@ import { api, errorMessage, type Profile } from '../lib/data'
 import { colorsAt, GREY, objectAt } from '../lib/posters'
 import { bigName, roomName, roomNumber } from './Layout'
 import { Poster, RoomTile } from './Poster'
+import Reminders from './Reminders'
 import { copyText, ErrorBanner, useLive } from './ui'
 
 interface Props {
@@ -69,6 +70,7 @@ export default function Kitchen({ me, email, rooms, onProfileChanged }: Props) {
 
       <div className="body">
         <ErrorBanner error={error} onClose={() => setError(null)} />
+        <Reminders />
 
         {data && (
           <section>
