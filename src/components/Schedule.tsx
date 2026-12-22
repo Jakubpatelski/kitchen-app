@@ -225,8 +225,8 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
                       return (
                         <li key={r}>
                           <b>
-                            {theirs[0].name}
-                            {theirs[0].user_id === me.id && ' (you)'}
+                            {[...new Set(theirs.map((s) => s.name))].join(' + ')}
+                            {theirs.some((s) => s.user_id === me.id) && ' (you)'}
                           </b>
                           {roomName(r)}, week {nums.join(' and ')}
                         </li>
@@ -243,7 +243,7 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
           object={objectAt(index)}
           colors={data && !signup ? GREY : colorsAt(index)}
           word={!data ? `week ${week.number}` : signup ? bigName(signup.name) : past ? 'nobody' : 'yours?'}
-          note={`Week ${week.number}, ${formatRange(week)}`}
+          phoneStep={4}
           onSwipe={step}
         >
           {alerts}
@@ -293,12 +293,21 @@ export default function Schedule({ me, rooms, onOpenGuide, onOpenDiscord }: Prop
         </button>
         <ol aria-label="Weeks">
           {weeks.map((w, i) => (
-            <Thumb key={w.key} {...look(w, i)} label={`Week ${w.number}, ${byWeek.get(w.key)?.name ?? 'nobody yet'}`} current={!all && w === week} badge={badge(w)} onClick={() => show(w)} />
+            <Thumb
+              key={w.key}
+              {...look(w, i)}
+              number={w.number}
+              label={`Week ${w.number}${w.key === thisWeekKey ? ', this week' : ''}, ${byWeek.get(w.key)?.name ?? 'nobody yet'}${byWeek.get(w.key)?.done ? ', done' : ''}`}
+              now={w.key === thisWeekKey}
+              current={!all && w === week}
+              onClick={() => show(w)}
+            />
           ))}
         </ol>
         {data && last >= thisWeekKey && (
           <button className="strip-free fat" onClick={nextFree} disabled={freeWeeks.length === 0}>
-            {freeWeeks.length === 0 ? 'All taken' : `${freeWeeks.length} ${freeWeeks.length === 1 ? 'week' : 'weeks'} free`}
+            {freeWeeks.length === 0 ? 'All' : `${freeWeeks.length} ${freeWeeks.length === 1 ? 'week' : 'weeks'}`} <br />
+            {freeWeeks.length === 0 ? 'taken' : 'free'}
           </button>
         )}
       </div>

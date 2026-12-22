@@ -45,16 +45,24 @@
   .schedule { height: 100dvh; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
   .schedule .poster { height: auto; min-height: 0; }
   .wall-page { overflow-y: auto; }
-  .strip { display: flex; min-width: 0; background: #fff; }
-  .strip-all { padding: 0 1.6rem 0 var(--x); font-size: 1.7rem; min-width: 7.6rem; }
-  .strip ol { position: relative; display: flex; gap: 8px; padding: 1rem 10px 1rem 0; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
-  .strip li { flex: none; }
-  .thumb { position: relative; display: block; width: 4rem; height: 4.5rem; background: var(--bg); transition: transform 0.2s; }
-  .thumb:hover { transform: translateY(-5px); }
-  .thumb[aria-current] { transform: translateY(-9px); box-shadow: 0 9px 0 var(--bg); }
+  .schedule .stage { flex: 0 1 auto; width: calc(100% - 2 * var(--x)); max-width: 63.5rem; aspect-ratio: 2.283; margin: auto; }
+  .schedule .info { align-items: last baseline; font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.2; padding-top: 0.4rem; }
+  .schedule .info h2 { font-size: clamp(2.2rem, 3.4vw, 3.1rem); font-weight: 700; line-height: 1.05; margin-bottom: 4px; }
+  .schedule .link { font-size: clamp(1.4rem, 2vw, 1.75rem); text-decoration-thickness: 3px; text-underline-offset: 7px; }
+  .schedule .alerts { font-size: 1.25rem; }
+  .strip { display: flex; align-items: stretch; min-width: 0; background: #fff; }
+  .strip-all { padding: 0 1.5rem 0 var(--x); font-size: 2rem; }
+  .strip ol { position: relative; display: flex; align-items: flex-end; gap: 8px; padding: 0.75rem 0.5rem 0.75rem 0; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+  .strip li { flex: 1 0 5.25rem; min-width: 0; }
+  .thumb { display: flex; flex-direction: column; gap: 3px; width: 100%; height: 7.25rem; padding: 7px 6px 9px; background: var(--bg); transition: height 0.2s; }
+  .thumb[aria-current] { height: 8.25rem; }
+  .thumb .fat { font-size: 1.4rem; line-height: 1.6rem; text-align: center; }
+  .thumb .now { background: var(--ink); color: #fff; border-radius: 1rem; }
+  .thumb-pic { position: relative; flex: 1; min-height: 0; }
+  .thumb:hover { outline: 3px solid var(--ink); outline-offset: -3px; }
   .thumb:focus-visible { outline-offset: -4px; }
   .badge { position: absolute; right: -5px; top: -7px; background: var(--ink); color: #fff; border-radius: 1rem; font-size: 0.85rem; line-height: 1.5rem; min-width: 1.5rem; padding: 0 5px; text-align: center; }
-  .strip-free { background: var(--ink); color: #fff; font-size: 1.7rem; padding: 0 2.1rem; white-space: nowrap; }
+  .strip-free { background: var(--ink); color: #fff; font-size: 1.75rem; line-height: 1.1; padding: 0.75rem var(--x) 0.75rem 1.5rem; white-space: nowrap; text-align: right; }
   .strip-free:hover:not(:disabled) { background: #463a47; }
   .strip-free:disabled { opacity: 1; }
 
@@ -209,11 +217,16 @@
     .slim .info { align-items: stretch; gap: 0.9rem; }
     .slim .big { order: 0; flex: none; }
     .big { flex: 1 1 100%; order: -1; text-align: center; font-size: 1.7rem; padding: 1.15rem 1rem 1.3rem; }
-    .strip { padding-bottom: env(safe-area-inset-bottom); }
-    .strip-all { padding: 0 0.9rem 0 var(--x); font-size: 1.4rem; min-width: 4.6rem; }
-    .strip ol { padding: 0.9rem 10px 0.75rem 0; gap: 7px; }
-    .thumb { width: 3.4rem; height: 3.9rem; }
-    .strip-free { display: none; }
+    /* The weeks get their own row */
+    .strip { flex-wrap: wrap; justify-content: space-between; padding-bottom: env(safe-area-inset-bottom); }
+    .strip-all { min-height: 3.6rem; }
+    .strip ol { order: 3; flex: 1 0 100%; padding: 0.75rem var(--x); }
+    .strip-free { font-size: 1.5rem; }
+    .strip-free br { display: none; }
+    /* Small phones scroll instead of squeezing the poster */
+    .schedule:not(.is-all) { height: auto; min-height: 100dvh; grid-template-rows: 1fr auto; }
+    .schedule .stage { flex: none; margin: auto; }
+    .schedule .info { align-items: stretch; }
     .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .room { font-size: 1.05rem; }

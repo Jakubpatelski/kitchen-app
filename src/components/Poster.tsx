@@ -129,12 +129,14 @@ interface PosterProps {
   className?: string
   /** A low poster, with finer dots. */
   small?: boolean
+  /** Distance between the dots on a phone. */
+  phoneStep?: number
   /** Swipe left (1) or right (-1). */
   onSwipe?(direction: 1 | -1): void
   children?: ReactNode
 }
 
-export function Poster({ object, colors, word, title, note, className = '', small = false, onSwipe, children }: PosterProps) {
+export function Poster({ object, colors, word, title, note, className = '', small = false, phoneStep = 6.5, onSwipe, children }: PosterProps) {
   const from = useRef<number | null>(null)
 
   useStatusBar(colors)
@@ -151,7 +153,7 @@ export function Poster({ object, colors, word, title, note, className = '', smal
           if (Math.abs(moved) > 45) onSwipe?.(moved < 0 ? 1 : -1)
         }}
       >
-        <Halftone object={object} ink={colors[1]} step={small ? 4.5 : window.innerWidth < 760 ? 6.5 : 9} pad={0.01} band={0.34} animate />
+        <Halftone object={object} ink={colors[1]} step={small ? 4.5 : window.innerWidth < 760 ? phoneStep : 9} pad={0.01} band={0.34} animate />
         <BigWord>{word}</BigWord>
       </div>
       {children && <div className="info">{children}</div>}
@@ -201,17 +203,20 @@ export function RoomTile({ object, colors, room, name, you }: { object: ObjectNa
   )
 }
 
-export function Thumb({ object, colors, label, current, badge, onClick }: { object: ObjectName; colors: Colors; label: string; current: boolean; badge?: string; onClick(): void }) {
+/** One week in the strip under the schedule. `now` is this week, `current` is the one on the poster. */
+export function Thumb({ object, colors, number, label, now, current, onClick }: { object: ObjectName; colors: Colors; number: number; label: string; now: boolean; current: boolean; onClick(): void }) {
   const ref = useRef<HTMLLIElement>(null)
   useEffect(() => {
     const li = ref.current
-    if (current && li?.parentElement) li.parentElement.scrollLeft = li.offsetLeft - li.parentElement.offsetLeft - li.parentElement.clientWidth / 2 + li.clientWidth / 2
+    if (current && li?.parentElement) li.parentElement.scrollLeft = li.offsetLeft - li.parentElement.clientWidth / 2 + li.clientWidth / 2
   }, [current])
   return (
     <li ref={ref} style={bg(colors)}>
       <button className="thumb" onClick={onClick} aria-label={label} title={label} aria-current={current || undefined}>
-        <Halftone object={object} ink={colors[1]} step={2.3} pad={0.1} single />
-        {badge && <span className="badge fat">{badge}</span>}
+        <span className={`fat ${now ? 'now' : ''}`}>{number}</span>
+        <span className="thumb-pic">
+          <Halftone object={object} ink={colors[1]} step={2.3} single />
+        </span>
       </button>
     </li>
   )
