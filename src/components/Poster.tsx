@@ -191,7 +191,7 @@ export function RoomTile({ object, colors, room, name, you }: { object: ObjectNa
         <Halftone object={object} ink={colors[1]} step={name ? 2.6 : 4} single />
       </div>
       {name ? (
-        <b className="fat" style={{ color: colors[1], '--len': Math.max(9, name.length) } as CSSProperties}>
+        <b className="fat" style={{ color: colors[1], '--len': Math.max(3, name.length) } as CSSProperties}>
           {name}
         </b>
       ) : (
