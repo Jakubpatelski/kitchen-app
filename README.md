@@ -2,12 +2,12 @@
 
 > 🚧 **Work in progress.** This app is still being built. Features and design may change. See the [to-do list](TODO.md) for what's done and what's next.
 
-![Cleaning schedule](docs/screenshots/schedule.png)
+![Cleaning schedule](docs/screenshots/schedule.jpg)
 
 A small web app for a shared dorm kitchen:
 
 - **Login**: email + password. New people need the **kitchen code** to join, so randoms with the link see nothing.
-- **Schedule**: 12-week periods in Danish (ISO) week numbers. "This week" card at the top; tap *Take week* and your name and room fill in by themselves; *Mark as done* when you've cleaned. Shows which rooms still need a week, and admins can post a reminder to Discord.
+- **Schedule**: 12-week periods in Danish (ISO) week numbers. Every week is a poster: grey when nobody has it, in colour once someone does. Tap *Take week* and your name goes on it; *Mark as done* when you've cleaned. Shows which rooms still need a week, and admins can post a reminder to Discord.
 - **Cleaning guide**: sections with steps and photos.
 - **Payments**: pay the collector with MobilePay, tap *I've paid*, and the collector confirms. Everyone sees their own history and who has paid this month.
 - **Kitchen**: your profile, the kitchen code (admins), and who lives in which room.
@@ -21,15 +21,15 @@ Taken with made-up people.
 
 | Log in | Payments |
 |---|---|
-| ![Log in](docs/screenshots/login.png) | ![Payments](docs/screenshots/payments.png) |
+| ![Log in](docs/screenshots/login.jpg) | ![Payments](docs/screenshots/payments.jpg) |
 
-**Kitchen**
-
-![Kitchen and rooms](docs/screenshots/kitchen.png)
+| All weeks | Kitchen |
+|---|---|
+| ![All weeks](docs/screenshots/weeks.jpg) | ![Kitchen and rooms](docs/screenshots/kitchen.jpg) |
 
 **On a phone**
 
-<img src="docs/screenshots/schedule-phone.png" alt="Schedule on a phone" width="280"> <img src="docs/screenshots/payments-phone.png" alt="Payments on a phone" width="280">
+<img src="docs/screenshots/login-phone.jpg" alt="Log in on a phone" width="250"> <img src="docs/screenshots/schedule-phone.jpg" alt="Schedule on a phone" width="250"> <img src="docs/screenshots/payments-phone.jpg" alt="Payments on a phone" width="250">
 
 ---
 
