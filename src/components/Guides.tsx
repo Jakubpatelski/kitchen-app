@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, errorMessage, type Profile, type Section } from '../lib/data'
 import { ask } from './ConfirmDialog'
 import { colorsAt, objectAt } from '../lib/posters'
-import { Poster, Tile } from './Poster'
+import { Banner, Tile } from './Poster'
 import { ErrorBanner, Icon, useAction, useLive } from './ui'
 
 export default function Guides({ me }: { me: Profile }) {
@@ -31,19 +31,13 @@ export default function Guides({ me }: { me: Profile }) {
 
   return (
     <>
-      <Poster object="sponge" colors={colorsAt(3)} word="spotless">
-        <div>
-          <h2>How clean looks</h2>
-          <p>What to do in your week, with photos of how it should look.</p>
-        </div>
+      <Banner colors={colorsAt(3)} title="How clean looks">
         {!adding && (
-          <div className="acts">
-            <button className="big" onClick={() => setAdding(true)}>
-              Add section
-            </button>
-          </div>
+          <button className="big" onClick={() => setAdding(true)}>
+            Add section
+          </button>
         )}
-      </Poster>
+      </Banner>
 
       <div className="body">
         <ErrorBanner error={error} onClose={() => setError(null)} />
@@ -70,20 +64,6 @@ export default function Guides({ me }: { me: Profile }) {
         <div className="secs">
           {sections.map((s, n) => (
             <article key={s.id} className="sec">
-              {s.image_urls.length === 0 && (
-                <ul className="wall solo" aria-hidden="true">
-                  <Tile object={objectAt(n + 6)} colors={colorsAt(n + 6)} word="" label="" />
-                </ul>
-              )}
-              {s.image_urls.length > 0 && (
-                <div className={`photos n${Math.min(s.image_urls.length, 3)}`}>
-                  {s.image_urls.slice(0, 3).map((u, i) => (
-                    <button key={u} onClick={() => setViewer(u)} aria-label={`Open photo ${i + 1} of ${s.title}`}>
-                      <img src={u} alt="" loading="lazy" />
-                    </button>
-                  ))}
-                </div>
-              )}
               <div className="hd">
                 <h2>{s.title}</h2>
                 {(s.created_by === me.id || me.is_admin) && (
@@ -92,6 +72,20 @@ export default function Guides({ me }: { me: Profile }) {
                   </button>
                 )}
               </div>
+              {s.image_urls.length === 0 && (
+                <ul className="wall solo" aria-hidden="true">
+                  <Tile object={objectAt(n + 6)} colors={colorsAt(n + 6)} word="" label="" />
+                </ul>
+              )}
+              {s.image_urls.length > 0 && (
+                <div className="photos">
+                  {s.image_urls.map((u, i) => (
+                    <button key={u} onClick={() => setViewer(u)} aria-label={`Open photo ${i + 1} of ${s.title}`}>
+                      <img src={u} alt="" loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              )}
               {s.notes && (
                 <ul className="steps">
                   {s.notes
@@ -104,15 +98,6 @@ export default function Guides({ me }: { me: Profile }) {
                       </li>
                     ))}
                 </ul>
-              )}
-              {s.image_urls.length > 3 && (
-                <div className="acts">
-                  {s.image_urls.slice(3).map((u, i) => (
-                    <button key={u} className="link" onClick={() => setViewer(u)}>
-                      Photo {i + 4}
-                    </button>
-                  ))}
-                </div>
               )}
             </article>
           ))}

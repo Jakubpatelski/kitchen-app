@@ -99,6 +99,27 @@ function BigWord({ children }: { children: string }) {
   )
 }
 
+/** The phone's status bar gets the page's colour. */
+function useStatusBar(colors: Colors) {
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors[0])
+  }, [colors])
+}
+
+/** A slim coloured header, for pages where the content is the picture. */
+export function Banner({ colors, title, children }: { colors: Colors; title: string; children?: ReactNode }) {
+  useStatusBar(colors)
+  return (
+    <div className="slim" style={bg(colors)}>
+      <TopBar />
+      <div className="info">
+        <h1 className="fat">{title}</h1>
+        {children}
+      </div>
+    </div>
+  )
+}
+
 interface PosterProps {
   object: ObjectName
   colors: Colors
@@ -114,10 +135,7 @@ interface PosterProps {
 export function Poster({ object, colors, word, title, note, className = '', onSwipe, children }: PosterProps) {
   const from = useRef<number | null>(null)
 
-  // The phone's status bar gets the poster's colour
-  useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors[0])
-  }, [colors])
+  useStatusBar(colors)
 
   return (
     <div className={`poster ${className}`} style={bg(colors)}>
