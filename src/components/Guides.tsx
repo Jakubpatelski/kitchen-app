@@ -31,7 +31,7 @@ export default function Guides({ me }: { me: Profile }) {
 
   return (
     <>
-      <Banner colors={colorsAt(3)} title="How clean looks">
+      <Banner colors={colorsAt(4)} title="How clean looks">
         {!adding && (
           <button className="big" onClick={() => setAdding(true)}>
             Add section
